@@ -1,0 +1,189 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ──────────────────────────────────────────────────────────────
+   Borges design tokens
+   Primitive brand colours are taken from the Borges logo:
+   yellow field, red arched banner, olive-green sprigs, black keyline.
+   Semantic tokens (shadcn names) map onto these primitives.
+   ────────────────────────────────────────────────────────────── */
+:root {
+  /* primitives */
+  --brand-yellow: #ffcc00;
+  --brand-yellow-soft: #fff3b8;
+  --brand-red: #c8102e;
+  --brand-red-deep: #9e0c24;
+  --brand-olive: #3f7a35;
+  --brand-olive-soft: #e3efd9;
+  --brand-ink: #16130d;
+  --brand-cream: #fff9e8;
+
+  /* semantic */
+  --background: var(--brand-cream);
+  --foreground: var(--brand-ink);
+  --card: #ffffff;
+  --card-foreground: var(--brand-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--brand-ink);
+  --primary: var(--brand-red);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-yellow);
+  --secondary-foreground: var(--brand-ink);
+  --muted: #f3ebd3;
+  --muted-foreground: #6b6252;
+  --accent: var(--brand-yellow-soft);
+  --accent-foreground: var(--brand-ink);
+  --destructive: #b42318;
+  --success: var(--brand-olive);
+  --success-foreground: #ffffff;
+  --warning: #b7791f;
+  --border: #e6dcc0;
+  --input: #ddd1b1;
+  --ring: var(--brand-red);
+  --radius: 0.75rem;
+
+  --chart-1: var(--brand-red);
+  --chart-2: var(--brand-olive);
+  --chart-3: #d9a400;
+  --chart-4: #6b6252;
+  --chart-5: #e8735a;
+
+  --sidebar: #fffdf5;
+  --sidebar-foreground: var(--brand-ink);
+  --sidebar-primary: var(--brand-red);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--brand-yellow-soft);
+  --sidebar-accent-foreground: var(--brand-ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--brand-red);
+}
+
+.dark {
+  --brand-red: #e0324a;
+  --brand-olive: #6fae5f;
+
+  --background: #15130e;
+  --foreground: #f6f1e3;
+  --card: #1d1a13;
+  --card-foreground: #f6f1e3;
+  --popover: #1d1a13;
+  --popover-foreground: #f6f1e3;
+  --primary: var(--brand-red);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-yellow);
+  --secondary-foreground: var(--brand-ink);
+  --muted: #2a271f;
+  --muted-foreground: #b3a98f;
+  --accent: #332d1a;
+  --accent-foreground: #f6f1e3;
+  --destructive: #f05a4f;
+  --success: var(--brand-olive);
+  --success-foreground: #0f1a0c;
+  --warning: #e0a940;
+  --border: #353024;
+  --input: #3d372a;
+  --ring: var(--brand-yellow);
+
+  --sidebar: #19170f;
+  --sidebar-foreground: #f6f1e3;
+  --sidebar-primary: var(--brand-yellow);
+  --sidebar-primary-foreground: var(--brand-ink);
+  --sidebar-accent: #2a271f;
+  --sidebar-accent-foreground: #f6f1e3;
+  --sidebar-border: #2a271f;
+  --sidebar-ring: var(--brand-yellow);
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-brand-yellow: var(--brand-yellow);
+  --color-brand-yellow-soft: var(--brand-yellow-soft);
+  --color-brand-red: var(--brand-red);
+  --color-brand-red-deep: var(--brand-red-deep);
+  --color-brand-olive: var(--brand-olive);
+  --color-brand-olive-soft: var(--brand-olive-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-cream: var(--brand-cream);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+  }
+}
+
+@layer utilities {
+  /* Vote counts and ranks line up in tables and podiums */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* The logo's arched banner, reused as a hero/podium shape */
+  .banner-arch {
+    clip-path: ellipse(120% 100% at 50% 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
