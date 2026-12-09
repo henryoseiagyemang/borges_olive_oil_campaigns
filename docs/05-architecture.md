@@ -44,7 +44,7 @@ supabase/
 | `auth` | sign-up/in, session, profile bootstrap, guards | — |
 | `users` | user admin, roles, platform settings, audit log viewer | auth |
 | `campaigns` | campaigns, settings, staff assignments, status machine | users |
-| `weeks` | themes, windows, reorder, publish/open/close | campaigns |
+| `weeks` | merged into `campaigns` (themes, windows, reorder, publish/open/close live in the same module) | campaigns |
 | `participants` | participant records, joining, disqualification | campaigns |
 | `submissions` | wizard, uploads, moderation | weeks, participants, media |
 | `media` | storage paths, signed URLs, upload client, library, ZIP exports | — |
@@ -92,6 +92,11 @@ Voting is **anonymous and device-based**: voters don't sign up. It runs in a Nex
    7. Set `campaign_settings.rules_locked_at` if it is null.
 4. The `apply_vote_tally` trigger adjusts `participant_week_tallies` (+1 on a valid insert; ±1 on a status change).
 5. Clients subscribed to tally changes through Realtime refresh their leaderboards.
+
+## Campaign schedule
+- A campaign's `start_date`, `end_date` and `duration_weeks` are derived from its weeks (`recompute_campaign_schedule`). Bulk operations defer the trigger and recompute once.
+- Week status is a pure function of its four timestamps plus "published", and it only moves forward. Manual admin actions rewrite the relevant timestamp to `now()` instead of forcing a status, so the scheduler and manual actions always agree.
+- Public pages read through `getPublicSupabase()` (anon, no cookies) inside `"use cache"` functions tagged `campaigns`. Admin actions call `updateTag("campaigns")`, and scheduler-driven changes appear within the `cacheLife("minutes")` window.
 
 ## Leaderboards
 - Tallies keep reads O(participants), not O(votes).

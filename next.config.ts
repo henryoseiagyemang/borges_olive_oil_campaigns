@@ -33,7 +33,10 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    remotePatterns: [new URL(`${supabaseOrigin}/storage/v1/object/sign/**`)],
+    remotePatterns: [
+      new URL(`${supabaseOrigin}/storage/v1/object/public/**`),
+      new URL(`${supabaseOrigin}/storage/v1/object/sign/**`),
+    ],
   },
   async headers() {
     return [

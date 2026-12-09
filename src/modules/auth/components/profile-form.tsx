@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
 import { updateProfile } from "../actions";
 import { profileSchema, type ProfileInput } from "../schemas";
-import { applyServerErrors, FormRootError, TextField } from "./form-helpers";
+import { applyServerErrors, FormRootError, TextField } from "@/components/shared/form-fields";
 
 export function ProfileForm({ defaults }: { defaults: { fullName: string; phone: string | null; bio: string | null } }) {
   const form = useForm<ProfileInput>({

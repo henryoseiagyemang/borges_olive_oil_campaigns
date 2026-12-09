@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard } from "lucide-react";
+import { Flag, LayoutDashboard } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -18,7 +18,10 @@ import {
 import { BorgesLogo } from "@/components/brand/logo";
 
 // Each module registers its entry here when it ships (docs/06-roadmap.md).
-const nav = [{ href: "/admin", label: "Overview", icon: LayoutDashboard, superAdminOnly: false }] as const;
+const nav = [
+  { href: "/admin", label: "Overview", icon: LayoutDashboard, superAdminOnly: false },
+  { href: "/admin/campaigns", label: "Campaigns", icon: Flag, superAdminOnly: false },
+] as const;
 
 export function AdminSidebar({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   const pathname = usePathname();

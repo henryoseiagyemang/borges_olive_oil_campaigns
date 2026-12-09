@@ -27,7 +27,14 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
     <>
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <BorgesLogo size={38} />
+          <div className="flex items-center gap-6">
+            <BorgesLogo size={38} />
+            <nav aria-label="Main" className="hidden sm:block">
+              <Link href="/campaigns" className="text-sm font-medium text-muted-foreground hover:text-foreground">
+                Campaigns
+              </Link>
+            </nav>
+          </div>
           <div className="flex items-center gap-1">
             <ThemeToggle />
             <Suspense fallback={<Skeleton className="h-9 w-32 rounded-lg" />}>

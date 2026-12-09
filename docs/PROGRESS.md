@@ -6,8 +6,8 @@ Status legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ blocked
 |---|---|---|
 | 0 · Docs & scaffold | ✅ | 2026-12-08 |
 | 1 · Foundation: auth & users core | ✅ | 2026-12-08. Migration live on the production project |
-| 2 · Campaigns & weeks | ⬜ | next |
-| 3 · Participants | ⬜ | |
+| 2 · Campaigns & weeks | ✅ | 2026-12-09. Migration live; admin screens need a hands-on check by a super admin |
+| 3 · Participants | ⬜ | next |
 | 4 · Submissions & moderation | ⬜ | |
 | 5 · Gallery & profiles | ⬜ | |
 | 6 · Voting engine | ⬜ | |
@@ -150,3 +150,71 @@ Decision: participants and staff sign in **with Google only**, so no SMTP email 
 - `config push --remote` applied **auth only**: Google provider enabled (client ID and secret from `supabase/.env`), email provider disabled, redirect URLs set. Verified live: `/auth/v1/settings` reports `google: true, email: false`, and `/authorize?provider=google` redirects to Google with the client ID.
 - Before pushing, `supabase/config.jsonc` was aligned with the live project so the push wouldn't change anything else: pooler 15/200, storage limit 50 MiB, vector storage off, and **authenticator-app MFA kept enabled** (the CLI defaults would have disabled it).
 - ⚠️ **Upload size:** the project's global storage limit is **50 MiB** (Free plan). Phase 4 video uploads need a larger limit, which means the Pro plan (then raise `storage.file_size_limit`) or videos kept under 50 MB.
+
+## Phase 2 · Campaigns & weekly themes (2026-12-09)
+
+**Database:** migration `supabase/migrations/20261209000100_campaigns.sql`, pushed to production.
+- Enums: `campaign_role`, `campaign_status`, `week_status`, `media_kind`.
+- Tables:
+  - `campaigns`: start, end and duration are **derived from its weeks** by a trigger;
+  - `campaign_admins`: campaign-scoped staff, with moderator permissions;
+  - `campaign_settings`: voting rules validated by `is_valid_voting_rules`, anonymous-voting IP caps, media defaults, rules lock;
+  - `campaign_weeks`: date-window checks, and a deferrable unique week number.
+- Helpers: `has_campaign_role`, `is_campaign_admin`, `is_campaign_staff`, `can_edit_voting`. `is_staff()` now includes campaign staff.
+- RPCs, all audited:
+  - campaigns: `create_campaign_with_weeks` (generates N weeks; default windows are submissions on days 1–5 and voting on days 5–7), `update_campaign`, `reschedule_campaign` (drafts only), `set_campaign_status` (publish, pause, resume, end early, archive, cancel with a reason), `delete_campaign` (soft; draft or cancelled only; super admin);
+  - settings: `update_campaign_settings` (voting changes need `can_edit_voting` and lock after the first vote, except for super admins);
+  - weeks: `update_campaign_week`, `add_campaign_week`, `delete_campaign_week` (future weeks only, with renumbering), `reorder_campaign_weeks` (themes move; dates and numbers stay in order), `set_week_status` (publish, unpublish, close submissions, open voting, close voting);
+  - staff: `assign_campaign_staff` and `remove_campaign_staff` (super admin; by Google email), `list_campaign_staff`.
+- **Schedule model:** week status is derived from its timestamps and only moves forward. Manual actions move the timestamp to now(). `apply_campaign_schedule` and `run_scheduler` are idempotent; **pg_cron runs `run_scheduler()` every 5 minutes** (verified on production).
+- Notifications:
+  - `campaign_published` goes to everyone;
+  - `registration_opened` goes to everyone, deduplicated, and is skipped when the campaign is published into an already-open registration;
+  - `campaign_completed` goes to staff.
+- RLS:
+  - the public sees non-draft, non-cancelled campaigns and their non-draft weeks;
+  - staff see only their own campaigns (admin of A can't see B);
+  - all writes go through RPCs.
+- Storage: **`campaign-assets` is a public bucket** (images only, 10 MB). Only the campaign's admins can write under `{campaign_id}/`, and object names are random UUIDs. *This differs from the plan's "all private" design:* these are public marketing images, and public URLs make them cacheable by the CDN. Entry media stays private (Phase 4).
+
+**App**
+- `src/modules/campaigns` (it includes the weekly-themes module): Zod schemas, with form and API variants for local and ISO dates; status metadata and action rules that mirror the database; staff queries (React `cache`); **cached public queries** (`"use cache"`, tagged `campaigns`, refreshed with `updateTag` after every admin change); server actions.
+- Admin:
+  - `/admin/campaigns` list;
+  - `/admin/campaigns/new` create form (super admin);
+  - campaign detail with tabs: **Overview** (facts, details form, banner and thumbnail upload), **Weeks & themes** (edit in a side panel, theme image, status actions, reorder, add and remove), **Settings** (voting rules and IP caps, media defaults, lock notice), **Staff** (assign and remove by Google email).
+  - Header status actions with confirmation dialogs; cancelling requires a reason.
+- Public:
+  - `/campaigns` (Happening now / Coming soon / Past);
+  - `/campaigns/[slug]` (banner hero, this week's theme with a live countdown, about section, terms, week timeline with done / current / upcoming markers);
+  - the home page shows live themes and open campaigns;
+  - header "Campaigns" link;
+  - `/register` honours `?next=`.
+- Shared: `form-fields` (text, textarea, switch, select, checkbox group), `StatusBadge`, `ClientOnly` (for time-zone-dependent forms), `PageSkeleton`; friendly messages for named CHECK constraints in `fromDb`.
+
+**Tests:** 75 passing.
+- `tests/db/campaigns.test.ts` (28 tests):
+  - creation, slugs and date rules;
+  - draft privacy;
+  - cross-campaign isolation;
+  - no direct writes;
+  - staff assignment;
+  - publish fast-forward and notification deduplication;
+  - scheduler idempotency;
+  - the manual week action cycle;
+  - pause and resume;
+  - cancel, delete and restrictions;
+  - editing one week, constraint errors, reorder, add and remove;
+  - moderator voting permissions, rules validation and lock;
+  - storage folder isolation.
+- `tests/unit/campaigns.test.ts` (16 tests).
+
+**Verified:**
+- typecheck, lint and build pass;
+- on production, the cron job is active and the bucket has the right config; anon sees no drafts and can't call the admin RPCs;
+- the dev server serves `/`, `/campaigns` and `/register?next=` without errors; `/admin/campaigns` redirects when signed out.
+
+**Known limitations**
+- Unknown slugs show the not-found page with `noindex`, but the HTTP status is 200, because streamed metadata starts the response early.
+- Notifying *participants* when a week is published or voting opens arrives in Phase 3, which adds the participant audience.
+- Not yet clicked through by a signed-in super admin: create, edit, publish and the image uploads.

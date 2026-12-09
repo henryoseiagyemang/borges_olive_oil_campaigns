@@ -3,12 +3,77 @@ import { ArrowRight, Camera, Trophy, Vote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OliveDivider } from "@/components/brand/logo";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { CampaignCard, CurrentThemeCard } from "@/modules/campaigns/components/public-campaign";
+import { currentWeek } from "@/modules/campaigns/lib";
+import { getPublicCampaigns } from "@/modules/campaigns/server/public";
 
 const steps = [
   { icon: Camera, title: "Create", body: "Each week brings a new theme. Capture it in a photo or a short video and submit it from your portal." },
   { icon: Vote, title: "Vote", body: "Browse approved entries and vote for the ones you love. No account needed, just tap vote." },
   { icon: Trophy, title: "Rise", body: "Weekly and overall leaderboards update as votes come in, all the way to the final podium." },
 ];
+
+/** Live campaigns' current themes, then other open/upcoming campaigns. Cached (public data). */
+async function CampaignsShowcase() {
+  const campaigns = await getPublicCampaigns();
+  const running = campaigns.filter((c) => c.status === "active");
+  const themes = running.flatMap((c) => {
+    const week = currentWeek(c.campaign_weeks);
+    return week ? [{ campaign: c, week }] : [];
+  });
+  const others = campaigns.filter(
+    (c) => ["published", "upcoming", "active", "paused"].includes(c.status) && !themes.some((t) => t.campaign.id === c.id),
+  );
+
+  if (themes.length === 0 && others.length === 0) {
+    return (
+      <Empty className="border border-dashed border-border bg-card">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Trophy />
+          </EmptyMedia>
+          <EmptyTitle>No campaigns are live yet</EmptyTitle>
+          <EmptyDescription>
+            Want to take part? Create an account and we&apos;ll notify you the moment the first campaign opens for registration.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
+  }
+
+  return (
+    <div className="space-y-12">
+      {themes.length > 0 && (
+        <section aria-labelledby="this-week" className="space-y-5">
+          <h2 id="this-week" className="text-3xl font-semibold">This week&apos;s theme{themes.length > 1 ? "s" : ""}</h2>
+          <div className="space-y-6">
+            {themes.map(({ campaign, week }) => (
+              <div key={campaign.id} className="space-y-2">
+                {themes.length > 1 && <p className="text-sm font-medium text-muted-foreground">{campaign.title}</p>}
+                <CurrentThemeCard week={week} campaign={campaign} compact />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {others.length > 0 && (
+        <section aria-labelledby="more-campaigns" className="space-y-5">
+          <div className="flex items-end justify-between gap-4">
+            <h2 id="more-campaigns" className="text-3xl font-semibold">Campaigns</h2>
+            <Link href="/campaigns" className="text-sm font-medium text-primary hover:underline">
+              See all →
+            </Link>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {others.slice(0, 3).map((c) => (
+              <CampaignCard key={c.id} campaign={c} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
 
 export default function HomePage() {
   return (
@@ -60,17 +125,7 @@ export default function HomePage() {
 
         <OliveDivider className="my-16" />
 
-        <Empty className="border border-dashed border-border bg-card">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Trophy />
-            </EmptyMedia>
-            <EmptyTitle>No campaigns are live yet</EmptyTitle>
-            <EmptyDescription>
-              Want to take part? Create an account and we&apos;ll notify you the moment the first campaign opens for registration.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <CampaignsShowcase />
       </section>
     </>
   );

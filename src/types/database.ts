@@ -54,6 +54,303 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "audit_logs_campaign_fk"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaign_admins: {
+        Row: {
+          assigned_by: string | null
+          campaign_id: string
+          created_at: string
+          id: string
+          permissions: NonNullable<Json>
+          role: Database["public"]["Enums"]["campaign_role"]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by?: string | null
+          campaign_id: string
+          created_at?: string
+          id?: string
+          permissions?: NonNullable<Json>
+          role: Database["public"]["Enums"]["campaign_role"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          assigned_by?: string | null
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          permissions?: NonNullable<Json>
+          role?: Database["public"]["Enums"]["campaign_role"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_admins_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_admins_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_admins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaign_settings: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          default_allowed_media: Database["public"]["Enums"]["media_kind"][]
+          default_max_file_size_mb: number
+          default_max_images: number
+          default_max_videos: number
+          ip_votes_per_hour: number
+          ip_votes_per_participant_week: number
+          participants_can_vote: boolean
+          public_vote_totals: boolean
+          rules_locked_at: string | null
+          updated_at: string
+          voter_verification: string
+          voting_rules: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          default_allowed_media?: Database["public"]["Enums"]["media_kind"][]
+          default_max_file_size_mb?: number
+          default_max_images?: number
+          default_max_videos?: number
+          ip_votes_per_hour?: number
+          ip_votes_per_participant_week?: number
+          participants_can_vote?: boolean
+          public_vote_totals?: boolean
+          rules_locked_at?: string | null
+          updated_at?: string
+          voter_verification?: string
+          voting_rules?: NonNullable<Json>
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          default_allowed_media?: Database["public"]["Enums"]["media_kind"][]
+          default_max_file_size_mb?: number
+          default_max_images?: number
+          default_max_videos?: number
+          ip_votes_per_hour?: number
+          ip_votes_per_participant_week?: number
+          participants_can_vote?: boolean
+          public_vote_totals?: boolean
+          rules_locked_at?: string | null
+          updated_at?: string
+          voter_verification?: string
+          voting_rules?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_settings_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: true
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaign_weeks: {
+        Row: {
+          allowed_media: Database["public"]["Enums"]["media_kind"][]
+          campaign_id: string
+          created_at: string
+          id: string
+          max_file_size_mb: number
+          max_images: number
+          max_videos: number
+          published_at: string | null
+          status: Database["public"]["Enums"]["week_status"]
+          submission_deadline: string
+          submission_opens_at: string
+          theme_description: string | null
+          theme_image_path: string | null
+          theme_instructions: string | null
+          theme_title: string
+          updated_at: string
+          voting_closes_at: string
+          voting_opens_at: string
+          week_end: string
+          week_number: number
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          allowed_media: Database["public"]["Enums"]["media_kind"][]
+          campaign_id: string
+          created_at?: string
+          id?: string
+          max_file_size_mb: number
+          max_images: number
+          max_videos: number
+          published_at?: string | null
+          status?: Database["public"]["Enums"]["week_status"]
+          submission_deadline: string
+          submission_opens_at: string
+          theme_description?: string | null
+          theme_image_path?: string | null
+          theme_instructions?: string | null
+          theme_title: string
+          updated_at?: string
+          voting_closes_at: string
+          voting_opens_at: string
+          week_end: string
+          week_number: number
+          week_start: string
+        }
+        Update: {
+          allowed_media?: Database["public"]["Enums"]["media_kind"][]
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          max_file_size_mb?: number
+          max_images?: number
+          max_videos?: number
+          published_at?: string | null
+          status?: Database["public"]["Enums"]["week_status"]
+          submission_deadline?: string
+          submission_opens_at?: string
+          theme_description?: string | null
+          theme_image_path?: string | null
+          theme_instructions?: string | null
+          theme_title?: string
+          updated_at?: string
+          voting_closes_at?: string
+          voting_opens_at?: string
+          week_end?: string
+          week_number?: number
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_weeks_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaigns: {
+        Row: {
+          banner_path: string | null
+          cancelled_reason: string | null
+          created_at: string
+          created_by: string
+          deleted_at: string | null
+          description: string
+          duration_weeks: number
+          end_date: string
+          id: string
+          objective: string | null
+          paused_from_status:
+            | Database["public"]["Enums"]["campaign_status"]
+            | null
+          published_at: string | null
+          registration_closes_at: string
+          registration_opens_at: string
+          slug: string
+          start_date: string
+          status: Database["public"]["Enums"]["campaign_status"]
+          terms: string
+          thumbnail_path: string | null
+          timezone: string
+          title: string
+          topic: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          banner_path?: string | null
+          cancelled_reason?: string | null
+          created_at?: string
+          created_by: string
+          deleted_at?: string | null
+          description?: string
+          duration_weeks: number
+          end_date: string
+          id?: string
+          objective?: string | null
+          paused_from_status?:
+            | Database["public"]["Enums"]["campaign_status"]
+            | null
+          published_at?: string | null
+          registration_closes_at: string
+          registration_opens_at: string
+          slug: string
+          start_date: string
+          status?: Database["public"]["Enums"]["campaign_status"]
+          terms?: string
+          thumbnail_path?: string | null
+          timezone?: string
+          title: string
+          topic: string
+          updated_at?: string
+        }
+        Update: {
+          banner_path?: string | null
+          cancelled_reason?: string | null
+          created_at?: string
+          created_by?: string
+          deleted_at?: string | null
+          description?: string
+          duration_weeks?: number
+          end_date?: string
+          id?: string
+          objective?: string | null
+          paused_from_status?:
+            | Database["public"]["Enums"]["campaign_status"]
+            | null
+          published_at?: string | null
+          registration_closes_at?: string
+          registration_opens_at?: string
+          slug?: string
+          start_date?: string
+          status?: Database["public"]["Enums"]["campaign_status"]
+          terms?: string
+          thumbnail_path?: string | null
+          timezone?: string
+          title?: string
+          topic?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       notification_deliveries: {
@@ -334,7 +631,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_campaign_week: { Args: { p_campaign: string }; Returns: string }
+      apply_campaign_schedule: { Args: { p_campaign: string }; Returns: number }
+      assign_campaign_staff: {
+        Args: {
+          p_campaign: string
+          p_email: string
+          p_permissions?: Json
+          p_role: Database["public"]["Enums"]["campaign_role"]
+        }
+        Returns: string
+      }
       bootstrap_super_admin: { Args: { p_email: string }; Returns: string }
+      campaign_is_public: {
+        Args: { p_status: Database["public"]["Enums"]["campaign_status"] }
+        Returns: boolean
+      }
+      can_edit_voting: { Args: { p_campaign: string }; Returns: boolean }
+      create_campaign_with_weeks: { Args: { p: Json }; Returns: string }
+      delete_campaign: { Args: { p_campaign: string }; Returns: undefined }
+      delete_campaign_week: { Args: { p_week: string }; Returns: undefined }
       emit_notification: {
         Args: {
           p_body?: string
@@ -347,11 +663,62 @@ export type Database = {
         Returns: string
       }
       grant_super_admin: { Args: { p_user: string }; Returns: undefined }
+      has_campaign_role: {
+        Args: {
+          p_campaign: string
+          p_roles?: Database["public"]["Enums"]["campaign_role"][]
+          p_user?: string
+        }
+        Returns: boolean
+      }
       is_active_user: { Args: { p_user?: string }; Returns: boolean }
+      is_campaign_admin: { Args: { p_campaign: string }; Returns: boolean }
+      is_campaign_staff: { Args: { p_campaign: string }; Returns: boolean }
       is_staff: { Args: { p_user?: string }; Returns: boolean }
       is_super_admin: { Args: { p_user?: string }; Returns: boolean }
+      is_valid_voting_rules: { Args: { p: Json }; Returns: boolean }
+      list_campaign_staff: {
+        Args: { p_campaign: string }
+        Returns: {
+          assigned_at: string
+          email: string
+          full_name: string
+          permissions: Json
+          role: Database["public"]["Enums"]["campaign_role"]
+          user_id: string
+        }[]
+      }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
+      notify_campaign: {
+        Args: {
+          p_audience: string
+          p_body: string
+          p_campaign: string
+          p_dedupe_key?: string
+          p_link?: string
+          p_title: string
+          p_type: string
+        }
+        Returns: number
+      }
+      recompute_campaign_schedule: {
+        Args: { p_campaign: string }
+        Returns: undefined
+      }
+      remove_campaign_staff: {
+        Args: { p_campaign: string; p_user: string }
+        Returns: undefined
+      }
+      reorder_campaign_weeks: {
+        Args: { p_campaign: string; p_ids: string[] }
+        Returns: undefined
+      }
+      reschedule_campaign: {
+        Args: { p_campaign: string; p_start: string }
+        Returns: undefined
+      }
       revoke_super_admin: { Args: { p_user: string }; Returns: undefined }
+      run_scheduler: { Args: Record<PropertyKey, never>; Returns: number }
       set_account_status: {
         Args: {
           p_reason?: string
@@ -359,6 +726,63 @@ export type Database = {
           p_user: string
         }
         Returns: undefined
+      }
+      set_campaign_status: {
+        Args: { p_action: string; p_campaign: string; p_reason?: string }
+        Returns: Database["public"]["Enums"]["campaign_status"]
+      }
+      set_week_status: {
+        Args: { p_action: string; p_week: string }
+        Returns: Database["public"]["Enums"]["week_status"]
+      }
+      try_uuid: { Args: { p: string }; Returns: string }
+      update_campaign: {
+        Args: { p: Json; p_campaign: string }
+        Returns: undefined
+      }
+      update_campaign_settings: {
+        Args: { p: Json; p_campaign: string }
+        Returns: undefined
+      }
+      update_campaign_week: {
+        Args: { p: Json; p_week: string }
+        Returns: undefined
+      }
+      week_campaign_admin_check: {
+        Args: { p_week: string }
+        Returns: {
+          allowed_media: Database["public"]["Enums"]["media_kind"][]
+          campaign_id: string
+          created_at: string
+          id: string
+          max_file_size_mb: number
+          max_images: number
+          max_videos: number
+          published_at: string | null
+          status: Database["public"]["Enums"]["week_status"]
+          submission_deadline: string
+          submission_opens_at: string
+          theme_description: string | null
+          theme_image_path: string | null
+          theme_instructions: string | null
+          theme_title: string
+          updated_at: string
+          voting_closes_at: string
+          voting_opens_at: string
+          week_end: string
+          week_number: number
+          week_start: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "campaign_weeks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      week_status_rank: {
+        Args: { p: Database["public"]["Enums"]["week_status"] }
+        Returns: number
       }
       write_audit: {
         Args: {
@@ -374,8 +798,26 @@ export type Database = {
     Enums: {
       account_status: "active" | "suspended"
       app_role: "super_admin"
+      campaign_role: "campaign_admin" | "moderator"
+      campaign_status:
+        | "draft"
+        | "published"
+        | "upcoming"
+        | "active"
+        | "paused"
+        | "completed"
+        | "archived"
+        | "cancelled"
       delivery_status: "pending" | "sent" | "failed" | "skipped"
+      media_kind: "image" | "video"
       notification_channel: "in_app" | "email" | "sms"
+      week_status:
+        | "draft"
+        | "scheduled"
+        | "open"
+        | "submissions_closed"
+        | "voting"
+        | "closed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -505,8 +947,28 @@ export const Constants = {
     Enums: {
       account_status: ["active", "suspended"],
       app_role: ["super_admin"],
+      campaign_role: ["campaign_admin", "moderator"],
+      campaign_status: [
+        "draft",
+        "published",
+        "upcoming",
+        "active",
+        "paused",
+        "completed",
+        "archived",
+        "cancelled",
+      ],
       delivery_status: ["pending", "sent", "failed", "skipped"],
+      media_kind: ["image", "video"],
       notification_channel: ["in_app", "email", "sms"],
+      week_status: [
+        "draft",
+        "scheduled",
+        "open",
+        "submissions_closed",
+        "voting",
+        "closed",
+      ],
     },
   },
 } as const

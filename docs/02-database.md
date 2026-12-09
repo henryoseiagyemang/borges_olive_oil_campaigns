@@ -85,8 +85,8 @@ Unique `(user_id, role)`.
 | topic | text | no | |
 | objective | text | yes | |
 | banner_path / thumbnail_path | text | yes | `campaign-assets` bucket |
-| start_date / end_date | timestamptz | no | check `end_date > start_date` |
-| duration_weeks | smallint | no | check 1–52 |
+| start_date / end_date | timestamptz | no | **derived** from weeks (min start / max of week end and voting close); check `end_date > start_date` |
+| duration_weeks | smallint | no | **derived** (count of weeks); check 1–52 |
 | status | campaign_status | no | default `draft` |
 | paused_from_status | campaign_status | yes | restored when resumed |
 | registration_opens_at / registration_closes_at | timestamptz | no | check `closes > opens` and `closes <= end_date` |
@@ -350,6 +350,6 @@ Types: `campaign_published`, `registration_opened`, `week_published`, `submissio
 | Bucket | Public | Size limit | MIME types | Path |
 |---|---|---|---|---|
 | `submissions` | no | 2 GiB | images + videos above | `{campaign}/{week}/{campaign_participant}/{submission}/{uuid}.{ext}` and `…/thumbs/{uuid}.webp` |
-| `campaign-assets` | no | 10 MiB | jpeg, png, webp | `{campaign}/banner-*.ext`, `{campaign}/weeks/{week}.ext` |
+| `campaign-assets` | **yes** (public marketing images; random object names) | 10 MiB | jpeg, png, webp | `{campaign}/{uuid}.ext`, `{campaign}/weeks/{uuid}.ext` |
 | `avatars` | no | 5 MiB | jpeg, png, webp | `{user_id}/{uuid}.ext` |
 | `exports` | no | 5 GiB | application/zip | `{export_id}/part-NN.zip` |
