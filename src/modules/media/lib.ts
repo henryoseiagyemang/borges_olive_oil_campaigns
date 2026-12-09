@@ -88,13 +88,4 @@ export function zipPathFor(f: ManifestFile, taken: Set<string>) {
   return candidate;
 }
 
-const csvCell = (v: unknown) => {
-  const s = String(v ?? "");
-  // Neutralise spreadsheet formula injection and quote when needed.
-  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
-  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-};
-
-export function toCsv(rows: Record<string, unknown>[], columns: string[]) {
-  return [columns.join(","), ...rows.map((r) => columns.map((c) => csvCell(r[c])).join(","))].join("\r\n") + "\r\n";
-}
+export { toCsv } from "@/lib/csv";

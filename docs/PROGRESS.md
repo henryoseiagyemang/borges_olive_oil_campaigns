@@ -14,8 +14,8 @@ Status legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ blocked
 | 7 · Leaderboard engine | ✅ | 2026-12-10. Migration live; needs real votes to see rankings |
 | 8 · Media library & exports | ✅ | 2026-12-10. Migration live; first real export to try |
 | 9 · Notifications UI | ✅ | 2026-12-11. Migration live |
-| 10 · Analytics & reports | ⬜ | next |
-| 11 · Users & settings | ⬜ | |
+| 10 · Analytics & reports | ✅ | 2026-12-11. Migration live; charts fill in once real votes and entries exist |
+| 11 · Users & settings | ⬜ | next |
 | 12 · Hardening & release | ⬜ | |
 
 ---
@@ -580,3 +580,23 @@ Plus export ready and account notices (disqualify, reinstate, extensions). The `
 - `tests/unit/notifications.test.ts` (2 tests): consistency between the UI type catalogue and the database CHECK list, and between settings and the SQL preferences list.
 
 **Verified:** build, lint and tests pass; on production, the reminder function is denied to anon; the new pages respond (protected ones redirect), with a clean log.
+
+## Phase 10 · Analytics & reports (2026-12-11)
+
+**Database:** migration `supabase/migrations/20261211000200_analytics.sql`, pushed to production. All functions are security definer with `search_path=''`, and every one is scoped by `analytics_scope()`: super admins see every campaign, campaign admins only their own, and moderators, participants and anon get nothing.
+- `dashboard_stats`, `weekly_breakdown`, `activity_series` (daily votes and entries) and `engagement_stats` feed the dashboard, for one campaign or all campaigns in scope.
+- `report_participants`, `report_submissions`, `report_weekly_votes` and `report_overall` return report rows. Participant contact details are only returned to campaign admins and super admins.
+- `log_report_export` writes an `audit_logs` row for every download.
+
+**App:** `src/modules/analytics`.
+- **`/admin` overview** (rewritten): scope tabs (All / My campaigns, plus one tab per campaign); KPI cards; a pending-review banner; votes and entries trend charts (last 30 days); votes by week; approved entries by week; top participants; an engagement card; account stats for super admins.
+- Charts use Recharts with one series per chart, tooltips, and a "View data" table for each one. Votes are drawn in brand red and entries in olive, and the two never share a chart, because red and green can't be told apart with colour-vision deficiency.
+- **`/admin/reports`**: campaign tabs and five report cards (participants, submissions, weekly votes, overall leaderboard, campaign summary), each downloadable as Excel or CSV. Moderators see a notice instead of the cards.
+- **`GET /api/reports/[type]?campaign=&format=csv|xlsx`**: returns 401 when signed out, 403 when not an admin of that campaign, and 400 for an unknown report. Every export is audited. CSV comes with a UTF-8 BOM so Excel opens accents correctly. Responses are `no-store` attachments.
+- **Formats:** `src/lib/xlsx.ts` is a small dependency-free XLSX writer (fflate) with a bold, frozen header row, auto column widths and safe sheet names. It replaces `exceljs`, which pulled in 8 vulnerable dependencies. `src/lib/csv.ts` (moved from the media module) keeps numbers numeric and neutralises formula injection in text cells (`=`, `+`, `-`, `@`, tab, CR).
+
+**Tests:** 195 passing.
+- `tests/db/analytics.test.ts` (6 tests): scoping to the caller's campaigns; weekly and daily breakdowns; engagement; full rows for campaign admins; nothing for moderators or other campaigns' admins; exports are audited; anon is denied.
+- `tests/unit/xlsx.test.ts` (2 tests): the package structure, escaping, numeric cells and frozen header, and the CSV number and formula rules. A generated workbook was also opened with openpyxl and read back correctly.
+
+**Verified:** typecheck, lint, build and tests pass. Signed out, `/admin` and `/admin/reports` redirect to login, the report API returns 401, and an unknown report returns 400.

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flag, Heart, Images, LayoutDashboard, ShieldCheck, Users } from "lucide-react";
+import { FileSpreadsheet, Flag, Heart, Images, LayoutDashboard, ShieldCheck, Users } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -26,6 +26,7 @@ const nav = [
   { href: "/admin/participants", label: "Participants", icon: Users, superAdminOnly: false },
   { href: "/admin/media", label: "Media library", icon: Images, superAdminOnly: false },
   { href: "/admin/votes", label: "Votes", icon: Heart, superAdminOnly: false },
+  { href: "/admin/reports", label: "Reports", icon: FileSpreadsheet, superAdminOnly: false },
 ] as const;
 
 export function AdminSidebar({ isSuperAdmin, pendingReviews = 0 }: { isSuperAdmin: boolean; pendingReviews?: number }) {

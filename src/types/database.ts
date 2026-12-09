@@ -1407,6 +1407,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activity_series: {
+        Args: { p_campaign?: string; p_days?: number }
+        Returns: {
+          day: string
+          joins: number
+          submissions: number
+          votes: number
+        }[]
+      }
       add_campaign_week: { Args: { p_campaign: string }; Returns: string }
       admin_list_participants: {
         Args: {
@@ -1463,6 +1472,7 @@ export type Database = {
           width: number
         }[]
       }
+      analytics_scope: { Args: { p_campaign?: string }; Returns: string[] }
       apply_campaign_schedule: { Args: { p_campaign: string }; Returns: number }
       assign_campaign_staff: {
         Args: {
@@ -1562,6 +1572,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      dashboard_stats: { Args: { p_campaign?: string }; Returns: Json }
       delete_campaign: { Args: { p_campaign: string }; Returns: undefined }
       delete_campaign_week: { Args: { p_week: string }; Returns: undefined }
       detect_suspicious_votes: { Args: { p_since?: string }; Returns: number }
@@ -1580,6 +1591,7 @@ export type Database = {
         }
         Returns: string
       }
+      engagement_stats: { Args: { p_campaign: string }; Returns: Json }
       grant_submission_exception: {
         Args: {
           p_campaign_participant: string
@@ -1638,6 +1650,15 @@ export type Database = {
           p_reason: string
           p_submission: string
           p_to: Database["public"]["Enums"]["submission_status"]
+        }
+        Returns: undefined
+      }
+      log_report_export: {
+        Args: {
+          p_campaign: string
+          p_format: string
+          p_report: string
+          p_rows: number
         }
         Returns: undefined
       }
@@ -1787,6 +1808,65 @@ export type Database = {
         Args: { p_campaign: string; p_ids: string[] }
         Returns: undefined
       }
+      report_overall: {
+        Args: { p_campaign: string }
+        Returns: {
+          email: string
+          full_name: string
+          participant_number: string
+          rank_position: number
+          valid_votes: number
+          weekly: Json
+          weeks_entered: number
+        }[]
+      }
+      report_participants: {
+        Args: { p_campaign: string }
+        Returns: {
+          accepted_terms_at: string
+          approved_entries: number
+          disqualified_reason: string
+          email: string
+          entries: number
+          full_name: string
+          joined_at: string
+          participant_number: string
+          phone: string
+          status: Database["public"]["Enums"]["participation_status"]
+          valid_votes: number
+        }[]
+      }
+      report_submissions: {
+        Args: { p_campaign: string }
+        Returns: {
+          approved_at: string
+          caption: string
+          full_name: string
+          participant_number: string
+          photos: number
+          rejection_reason: string
+          status: Database["public"]["Enums"]["submission_status"]
+          submission_id: string
+          submitted_at: string
+          theme_title: string
+          title: string
+          valid_votes: number
+          videos: number
+          week_number: number
+        }[]
+      }
+      report_weekly_votes: {
+        Args: { p_campaign: string }
+        Returns: {
+          entry_title: string
+          full_name: string
+          participant_number: string
+          rank_position: number
+          theme_title: string
+          valid_votes: number
+          week_number: number
+        }[]
+      }
       request_media_export: {
         Args: {
           p_campaign: string
@@ -1918,6 +1998,17 @@ export type Database = {
       week_status_rank: {
         Args: { p: Database["public"]["Enums"]["week_status"] }
         Returns: number
+      }
+      weekly_breakdown: {
+        Args: { p_campaign: string }
+        Returns: {
+          approved: number
+          entries: number
+          status: Database["public"]["Enums"]["week_status"]
+          theme_title: string
+          votes: number
+          week_number: number
+        }[]
       }
       withdraw_from_campaign: {
         Args: { p_campaign: string }
