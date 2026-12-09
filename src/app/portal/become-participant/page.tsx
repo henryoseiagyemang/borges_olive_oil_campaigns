@@ -33,7 +33,6 @@ export default function BecomeParticipantPage({ searchParams }: PageProps<"/port
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Take part"
         title="Become a participant"
         description="A few details and you'll get your participant number, then you can join any open campaign."
       />

@@ -21,7 +21,6 @@ export default async function CampaignsPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Manage"
         title="Campaigns"
         description={user.isSuperAdmin ? "Every campaign on the platform." : "Campaigns you're assigned to."}
         actions={

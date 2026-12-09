@@ -125,7 +125,6 @@ export default function ModerationPage({ searchParams }: PageProps<"/admin/moder
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Manage"
         title="Moderation"
         description="Review entries before they appear in the gallery. Approved entries go live and can receive votes."
       />

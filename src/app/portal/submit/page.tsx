@@ -22,7 +22,7 @@ export default async function SubmitPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Submit" title="Submit an entry" description="Pick this week's theme, add your photos or videos and send them for review." />
+      <PageHeader title="Submit an entry" description="Pick this week's theme, add your photos or videos and send them for review." />
 
       {weeks.length === 0 ? (
         <Empty className="border border-dashed">

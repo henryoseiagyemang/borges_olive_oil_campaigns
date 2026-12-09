@@ -20,7 +20,7 @@ export default async function CampaignsIndexPage() {
   const campaigns = await getPublicCampaigns();
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6">
-      <PageHeader eyebrow="Borges Campaigns" title="Campaigns" description="Pick a campaign to see this week's theme, the entries and the leaderboard." />
+      <PageHeader title="Campaigns" description="Pick a campaign to see this week's theme, the entries and the leaderboard." />
       {campaigns.length === 0 ? (
         <Empty className="border border-dashed bg-card">
           <EmptyHeader>

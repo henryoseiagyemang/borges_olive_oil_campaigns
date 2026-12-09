@@ -14,7 +14,6 @@ export default async function NewCampaignPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Campaigns"
         title="New campaign"
         description="Creates a draft with one theme per week. Nothing is public until you publish it."
       />

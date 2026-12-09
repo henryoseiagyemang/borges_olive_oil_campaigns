@@ -154,7 +154,6 @@ export default function VotesPage({ searchParams }: PageProps<"/admin/votes">) {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Manage"
         title="Votes"
         description="Vote activity, automatic suspicious-pattern flags and blocked attempts. Invalidated votes stop counting immediately."
       />

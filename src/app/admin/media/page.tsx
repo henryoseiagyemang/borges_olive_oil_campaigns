@@ -111,7 +111,6 @@ export default function MediaPage({ searchParams }: PageProps<"/admin/media">) {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Manage"
         title="Media library"
         description="Every photo and video submitted to your campaigns. Preview, download originals or export ZIP files."
         actions={

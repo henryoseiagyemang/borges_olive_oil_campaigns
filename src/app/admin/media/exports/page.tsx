@@ -28,7 +28,6 @@ export default async function ExportsPage() {
         <ChevronLeft className="size-4" /> Media library
       </Link>
       <PageHeader
-        eyebrow="Media"
         title="Export history"
         description="ZIP exports requested by campaign admins. Downloads stay available for 7 days."
       />

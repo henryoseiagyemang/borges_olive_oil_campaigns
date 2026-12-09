@@ -65,7 +65,7 @@ async function Settings() {
 export default function SettingsPage() {
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Administration" title="Platform settings" description="Contact details, defaults and the site banner." />
+      <PageHeader title="Platform settings" description="Contact details, defaults and the site banner." />
       <Suspense fallback={<PageSkeleton blocks={2} />}>
         <Settings />
       </Suspense>

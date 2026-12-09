@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning className={`${fraunces.variable} ${jakarta.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <ThemeProvider>
-          <TooltipProvider delayDuration={300}>
+          <TooltipProvider delayDuration={300} skipDelayDuration={400}>
             {children}
             <Toaster richColors position="top-center" />
           </TooltipProvider>

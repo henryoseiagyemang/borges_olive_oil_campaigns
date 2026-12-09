@@ -133,7 +133,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/portal/camp
 export default function PortalCampaignsPage({ searchParams }: PageProps<"/portal/campaigns">) {
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="My portal" title="Campaigns" description="Join open campaigns and manage the ones you're in." />
+      <PageHeader title="Campaigns" description="Join open campaigns and manage the ones you're in." />
       <Suspense fallback={<PageSkeleton blocks={3} />}>
         <Content searchParams={searchParams} />
       </Suspense>

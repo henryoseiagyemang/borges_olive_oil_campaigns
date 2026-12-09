@@ -16,7 +16,7 @@ export default async function NotificationPreferencesPage() {
       <Link href="/portal/notifications" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ChevronLeft className="size-4" /> Notifications
       </Link>
-      <PageHeader eyebrow="Settings" title="Notification settings" description="Choose which updates you want to receive." />
+      <PageHeader title="Notification settings" description="Choose which updates you want to receive." />
       <div className="max-w-2xl">
         <PreferencesForm muted={muted} isStaff={user.isStaff} />
       </div>

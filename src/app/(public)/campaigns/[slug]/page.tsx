@@ -1,16 +1,13 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowRight, PauseCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { OliveDivider } from "@/components/brand/logo";
+import { PauseCircle } from "lucide-react";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { campaignAssetUrl } from "@/lib/storage";
-import { formatDateTimeInZone, formatRangeInZone } from "@/lib/datetime";
-import { CampaignStatusBadge } from "@/modules/campaigns/components/badges";
-import { CurrentThemeCard, WeekTimeline } from "@/modules/campaigns/components/public-campaign";
+import { formatRangeInZone } from "@/lib/datetime";
+import { CampaignNav } from "@/modules/campaigns/components/campaign-nav";
+import { CurrentThemeCard, MediaStatusChip, RegistrationPanel, WeekTimeline } from "@/modules/campaigns/components/public-campaign";
 import { currentWeek } from "@/modules/campaigns/lib";
 import { getPublicCampaign } from "@/modules/campaigns/server/public";
 import { LatestEntries } from "@/modules/gallery/components/latest-entries";
@@ -40,52 +37,41 @@ async function CampaignDetail({ params }: { params: PageProps<"/campaigns/[slug]
 
   return (
     <>
-      <section className="bg-brand-yellow text-brand-ink relative overflow-hidden">
-        {banner && <Image src={banner} alt="" fill priority sizes="100vw" className="object-cover opacity-90" />}
+      <section className="relative isolate overflow-hidden bg-brand-yellow text-brand-ink">
         {banner && (
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+          <>
+            <Image src={banner} alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
+            {/* A scrim strong enough for white text on any photo (checked by axe). */}
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(22_19_13/0.88),rgb(22_19_13/0.55)_45%,rgb(22_19_13/0.15))]"
+            />
+          </>
         )}
-        <div aria-hidden className="banner-arch bg-brand-red absolute inset-x-[-10%] bottom-0 h-16 sm:h-24" />
         <div
-          className={`relative mx-auto max-w-7xl space-y-5 px-4 pt-16 pb-28 sm:px-6 md:pt-24 md:pb-36 ${banner ? "text-white" : ""}`}
+          className={`mx-auto grid max-w-7xl items-end gap-10 px-4 pt-16 pb-16 sm:px-6 md:pt-24 md:pb-24 lg:grid-cols-[1.4fr_1fr] ${banner ? "text-white" : ""}`}
         >
-          <CampaignStatusBadge status={campaign.status} />
-          <h1 className="max-w-4xl text-5xl leading-[1.04] font-semibold text-balance sm:text-6xl">{campaign.title}</h1>
-          <p className={`max-w-2xl text-lg text-pretty ${banner ? "text-white/85" : "text-brand-ink/80"}`}>
-            {campaign.topic}
-          </p>
-          <p className={`text-sm font-medium ${banner ? "text-white/80" : "text-brand-ink/70"}`}>
-            {formatRangeInZone(campaign.start_date, campaign.end_date, tz)} · {campaign.duration_weeks} weekly themes
-          </p>
-          <div className="flex flex-wrap gap-3">
-            {registrationOpen && (
-              <Button asChild size="lg" className="h-11 px-5 text-base">
-                <Link href={`/portal/campaigns?join=${campaign.slug}`}>
-                  Take part <ArrowRight data-icon="inline-end" />
-                </Link>
-              </Button>
-            )}
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-brand-ink/20 text-brand-ink dark:border-brand-ink/20 dark:text-brand-ink h-11 bg-white/70 px-5 text-base hover:bg-white dark:bg-white/70 dark:hover:bg-white"
-            >
-              <Link href={`/campaigns/${campaign.slug}/gallery`}>View gallery</Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-brand-ink/20 text-brand-ink dark:border-brand-ink/20 dark:text-brand-ink h-11 bg-white/70 px-5 text-base hover:bg-white dark:bg-white/70 dark:hover:bg-white"
-            >
-              <Link href={`/campaigns/${campaign.slug}/leaderboard`}>Leaderboard</Link>
-            </Button>
+          <div className="max-w-4xl space-y-6">
+            <MediaStatusChip status={campaign.status} className="enter" />
+            <h1 className="enter text-[clamp(2.5rem,6vw,4.75rem)] leading-[1] font-semibold [--i:1]">{campaign.title}</h1>
+            <p className={`enter max-w-2xl text-lg sm:text-xl [--i:2] ${banner ? "text-white/90" : "text-brand-ink/80"}`}>
+              {campaign.topic}
+            </p>
+            <p className={`enter text-sm font-medium tabular [--i:3] ${banner ? "text-white/85" : "text-brand-ink/75"}`}>
+              {formatRangeInZone(campaign.start_date, campaign.end_date, tz)} · {campaign.duration_weeks} weekly themes
+            </p>
           </div>
+          <RegistrationPanel campaign={campaign} canJoin={registrationOpen} className="enter [--i:4]" />
+        </div>
+        <div aria-hidden className="relative h-10 sm:h-14">
+          <div className="banner-arch absolute inset-x-[-10%] bottom-0 h-full bg-brand-red" />
+          <div className="banner-arch absolute inset-x-[-10%] bottom-0 h-[78%] border-t-[3px] border-white/90" />
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-14 sm:px-6">
+      <CampaignNav slug={campaign.slug} title={campaign.title} canJoin={registrationOpen} />
+
+      <div className="mx-auto max-w-7xl space-y-20 px-4 py-14 sm:px-6 sm:py-20">
         {campaign.status === "paused" && (
           <p
             role="status"
@@ -98,7 +84,7 @@ async function CampaignDetail({ params }: { params: PageProps<"/campaigns/[slug]
 
         {live && (
           <section aria-labelledby="this-week" className="space-y-5">
-            <h2 id="this-week" className="text-2xl font-semibold">
+            <h2 id="this-week" className="text-3xl font-semibold">
               This week
             </h2>
             <CurrentThemeCard week={live} campaign={campaign} />
@@ -109,26 +95,16 @@ async function CampaignDetail({ params }: { params: PageProps<"/campaigns/[slug]
 
         <div className="grid gap-12 lg:grid-cols-[1fr_380px]">
           <section aria-labelledby="about" className="space-y-6">
-            <h2 id="about" className="text-2xl font-semibold">
+            <h2 id="about" className="text-3xl font-semibold">
               About the campaign
             </h2>
-            {campaign.description && <p className="text-lg text-pretty whitespace-pre-line">{campaign.description}</p>}
+            {campaign.description && <p className="max-w-[65ch] text-lg whitespace-pre-line">{campaign.description}</p>}
             {campaign.objective && (
-              <div className="bg-muted/60 rounded-xl p-5">
-                <p className="text-muted-foreground text-xs font-semibold tracking-[0.16em] uppercase">Objective</p>
-                <p className="mt-1 whitespace-pre-line">{campaign.objective}</p>
+              <div className="rounded-2xl bg-brand-yellow-soft p-6 text-brand-ink dark:bg-accent dark:text-accent-foreground">
+                <h3 className="text-xl font-semibold">What we&apos;re looking for</h3>
+                <p className="mt-2 max-w-[65ch] whitespace-pre-line">{campaign.objective}</p>
               </div>
             )}
-            <dl className="grid gap-3 text-sm sm:grid-cols-2">
-              <div className="bg-card rounded-xl border p-4">
-                <dt className="text-muted-foreground">Registration opens</dt>
-                <dd className="font-medium">{formatDateTimeInZone(campaign.registration_opens_at, tz)}</dd>
-              </div>
-              <div className="bg-card rounded-xl border p-4">
-                <dt className="text-muted-foreground">Registration closes</dt>
-                <dd className="font-medium">{formatDateTimeInZone(campaign.registration_closes_at, tz)}</dd>
-              </div>
-            </dl>
             {campaign.terms && (
               <details className="group bg-card rounded-xl border p-5">
                 <summary className="cursor-pointer font-medium">Terms and conditions</summary>
@@ -138,7 +114,7 @@ async function CampaignDetail({ params }: { params: PageProps<"/campaigns/[slug]
           </section>
 
           <section aria-labelledby="weeks" className="space-y-6">
-            <h2 id="weeks" className="text-2xl font-semibold">
+            <h2 id="weeks" className="text-3xl font-semibold">
               Weekly themes
             </h2>
             {weeks.length > 0 ? (
@@ -149,7 +125,6 @@ async function CampaignDetail({ params }: { params: PageProps<"/campaigns/[slug]
             <p className="text-muted-foreground text-xs">Times shown in {tz.replaceAll("_", " ")}.</p>
           </section>
         </div>
-        <OliveDivider />
       </div>
     </>
   );

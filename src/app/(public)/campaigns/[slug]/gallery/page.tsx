@@ -1,10 +1,9 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ChevronLeft } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { CampaignNav } from "@/modules/campaigns/components/campaign-nav";
 import { getPublicCampaign } from "@/modules/campaigns/server/public";
 import { GalleryFilters } from "@/modules/gallery/components/gallery-filters";
 import { GalleryGrid } from "@/modules/gallery/components/gallery-grid";
@@ -34,37 +33,44 @@ async function Gallery({
   const weeks = campaign.campaign_weeks.filter((w) => w.status !== "scheduled");
 
   return (
-    <div className="space-y-8">
-      <Link
-        href={`/campaigns/${campaign.slug}`}
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ChevronLeft className="size-4" /> {campaign.title}
-      </Link>
-      <PageHeader eyebrow={campaign.title} title="Gallery" description="Every approved entry, newest first." />
-      <GalleryFilters weeks={weeks} />
-      <VotingProvider submissionIds={items.map((i) => i.submission_id)}>
-        <GalleryGrid
-          key={JSON.stringify(filters)}
-          campaignId={campaign.id}
-          filters={filters}
-          initialItems={items}
-          initialCursor={nextCursor}
-          votingWeekIds={
-            campaign.status === "active" ? campaign.campaign_weeks.filter((w) => w.status === "voting").map((w) => w.id) : []
-          }
-        />
-      </VotingProvider>
-    </div>
+    <>
+      <CampaignNav
+        slug={campaign.slug}
+        title={campaign.title}
+        canJoin={campaign.status === "upcoming" || campaign.status === "active"}
+      />
+      <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 sm:py-14">
+        <PageHeader title="Gallery" description={`Every approved entry in ${campaign.title}, newest first.`} />
+        <GalleryFilters weeks={weeks} />
+        <VotingProvider submissionIds={items.map((i) => i.submission_id)}>
+          <GalleryGrid
+            key={JSON.stringify(filters)}
+            campaignId={campaign.id}
+            filters={filters}
+            initialItems={items}
+            initialCursor={nextCursor}
+            votingWeekIds={
+              campaign.status === "active"
+                ? campaign.campaign_weeks.filter((w) => w.status === "voting").map((w) => w.id)
+                : []
+            }
+          />
+        </VotingProvider>
+      </div>
+    </>
   );
 }
 
 export default function GalleryPage({ params, searchParams }: PageProps<"/campaigns/[slug]/gallery">) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <Suspense fallback={<PageSkeleton blocks={8} grid />}>
-        <Gallery params={params} searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+          <PageSkeleton blocks={8} grid />
+        </div>
+      }
+    >
+      <Gallery params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }

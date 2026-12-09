@@ -16,7 +16,7 @@ export default async function MySubmissionsPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="My entries" title="My entries" description="Every entry you've started, with its review status and feedback." />
+      <PageHeader title="My entries" description="Every entry you've started, with its review status and feedback." />
       {entries.length === 0 ? (
         <Empty className="border border-dashed">
           <EmptyHeader>

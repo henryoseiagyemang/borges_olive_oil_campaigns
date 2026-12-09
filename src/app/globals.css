@@ -147,6 +147,12 @@
   --color-brand-ink: var(--brand-ink);
   --color-brand-cream: var(--brand-cream);
 
+  /* Motion (Emil Kowalski's curves): strong ease-out for anything entering or
+     responding, ease-in-out for on-screen movement, the iOS drawer curve. */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -158,8 +164,17 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 45%, transparent) transparent;
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    caret-color: var(--primary);
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--brand-yellow) 70%, transparent);
+    color: var(--brand-ink);
   }
   h1,
   h2,
@@ -168,6 +183,25 @@
     font-family: var(--font-display);
     font-optical-sizing: auto;
     letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  h1 {
+    letter-spacing: -0.025em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: from-font;
+  }
+  /* iOS zooms into inputs under 16px; keep touch inputs at 16px. */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: max(16px, 1em);
+    }
   }
 }
 
@@ -180,13 +214,157 @@
   .banner-arch {
     clip-path: ellipse(120% 100% at 50% 100%);
   }
+  /* Pressable feedback: the interface heard you (100-160ms, strong ease-out). */
+  .pressable {
+    transition-property: transform, background-color, color, border-color, box-shadow, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out-strong);
+  }
+  .pressable:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.97);
+  }
+  /* Linked cards lift and their media zooms inside the frame, on real pointers only. */
+  .lift {
+    transition: transform 220ms var(--ease-out-strong), box-shadow 220ms var(--ease-out-strong);
+  }
+  .lift .lift-media {
+    transition: transform 500ms var(--ease-out-strong);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lift:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -14px color-mix(in oklch, var(--brand-ink) 35%, transparent);
+    }
+    .lift:hover .lift-media {
+      transform: scale(1.03);
+    }
+  }
+  .lift:active {
+    transform: translateY(0) scale(0.99);
+  }
+  /* One entrance on load, staggered by --i (hero lines, podium plinths). */
+  .enter {
+    animation: enter-up 560ms var(--ease-out-strong) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .enter-fade {
+    animation: enter-fade 420ms var(--ease-out-strong) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
 }
 
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+}
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* ── Overlay timing (tw-animate reads --tw-duration / --tw-ease) ─────────────
+   Enter with a strong ease-out, exit faster. Popovers already scale from
+   their trigger (Radix transform-origin); modals stay centred. */
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"] {
+  --tw-ease: var(--ease-out-strong);
+  --tw-duration: 240ms;
+  --tw-enter-scale: 0.96;
+  --tw-exit-scale: 0.97;
+}
+[data-slot="dialog-content"][data-state="closed"],
+[data-slot="alert-dialog-content"][data-state="closed"] {
+  --tw-duration: 150ms;
+}
+[data-slot="dialog-overlay"],
+[data-slot="alert-dialog-overlay"],
+[data-slot="sheet-overlay"] {
+  --tw-ease: var(--ease-out-strong);
+  --tw-duration: 240ms;
+}
+[data-slot="popover-content"],
+[data-slot="dropdown-menu-content"],
+[data-slot="dropdown-menu-sub-content"],
+[data-slot="select-content"] {
+  --tw-ease: var(--ease-out-strong);
+  --tw-duration: 180ms;
+  --tw-enter-scale: 0.96;
+}
+[data-slot="popover-content"][data-state="closed"],
+[data-slot="dropdown-menu-content"][data-state="closed"],
+[data-slot="dropdown-menu-sub-content"][data-state="closed"],
+[data-slot="select-content"][data-state="closed"] {
+  --tw-duration: 120ms;
+}
+[data-slot="tooltip-content"] {
+  --tw-ease: var(--ease-out-strong);
+  --tw-duration: 140ms;
+  --tw-enter-scale: 0.97;
+}
+/* Once one tooltip is showing, the next opens instantly. */
+[data-slot="tooltip-content"][data-state="instant-open"] {
+  animation: none;
+}
+/* Drawers travel their full width on the iOS curve; leaving is quicker. */
+[data-slot="sheet-content"] {
+  --tw-ease: var(--ease-drawer);
+  --tw-duration: 380ms;
+}
+[data-slot="sheet-content"][data-side="right"] {
+  --tw-enter-translate-x: 100%;
+  --tw-exit-translate-x: 100%;
+}
+[data-slot="sheet-content"][data-side="left"] {
+  --tw-enter-translate-x: -100%;
+  --tw-exit-translate-x: -100%;
+}
+[data-slot="sheet-content"][data-side="bottom"] {
+  --tw-enter-translate-y: 100%;
+  --tw-exit-translate-y: 100%;
+}
+[data-slot="sheet-content"][data-state="closed"] {
+  --tw-duration: 260ms;
+}
+
+/* Reduced motion means gentler, not none: movement goes, short fades stay. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-enter-blur: 0 !important;
+    --tw-exit-blur: 0 !important;
+    scroll-behavior: auto !important;
+  }
+  .enter {
+    animation-name: enter-fade;
+    animation-duration: 200ms;
+  }
+  .lift:hover,
+  .lift:active,
+  .lift:hover .lift-media,
+  .pressable:active:not(:disabled) {
+    transform: none !important;
+  }
+  .animate-pulse,
+  [data-slot="skeleton"] {
+    animation: none !important;
   }
 }

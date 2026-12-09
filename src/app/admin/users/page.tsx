@@ -26,7 +26,6 @@ export default function UsersPage({ searchParams }: PageProps<"/admin/users">) {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Administration"
         title="Users"
         description="Everyone who has signed in. Open a person to manage their roles, campaign staff access and account."
       />

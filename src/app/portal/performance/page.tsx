@@ -26,7 +26,7 @@ export default async function PerformancePage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Performance" title="My performance" description="Your position in each campaign, week by week." />
+      <PageHeader title="My performance" description="Your position in each campaign, week by week." />
       {boards.length === 0 ? (
         <Empty className="border border-dashed">
           <EmptyHeader>

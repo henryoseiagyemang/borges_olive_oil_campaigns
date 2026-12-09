@@ -50,7 +50,6 @@ export default function AuditPage({ searchParams }: PageProps<"/admin/audit">) {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Administration"
         title="Audit log"
         description="Who changed what, and when. Entries can't be edited or deleted."
       />

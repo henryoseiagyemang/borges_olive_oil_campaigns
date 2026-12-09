@@ -148,7 +148,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/admin">["s
 export default function AdminOverview({ searchParams }: PageProps<"/admin">) {
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Overview" title="Dashboard" description="How your campaigns are doing, updated live." />
+      <PageHeader title="Dashboard" description="How your campaigns are doing, updated live." />
       <Suspense fallback={<PageSkeleton blocks={6} grid />}>
         <Overview searchParams={searchParams} />
       </Suspense>

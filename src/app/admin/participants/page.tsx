@@ -26,7 +26,6 @@ export default function ParticipantsPage({ searchParams }: PageProps<"/admin/par
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Manage"
         title="Participants"
         description="Everyone taking part in the campaigns you manage. Search by name, email or participant number."
       />

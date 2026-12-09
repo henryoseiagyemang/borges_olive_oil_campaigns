@@ -38,7 +38,6 @@ export default function NotificationsPage({ searchParams }: PageProps<"/portal/n
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Inbox"
         title="Notifications"
         actions={
           <Button asChild variant="outline" size="sm">

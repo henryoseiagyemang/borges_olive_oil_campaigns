@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/authz/session";
@@ -14,7 +15,7 @@ export default async function ProfilePage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow={participant ? `Participant ${participant.participant_number}` : "Account"}
+        meta={participant ? <StatusBadge tone="brand"><span className="font-mono">{participant.participant_number}</span></StatusBadge> : undefined}
         title="Profile"
         description={`Signed in with Google as ${user.email}`}
       />

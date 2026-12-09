@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Bell, ShieldAlert, Sparkles } from "lucide-react";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ export default async function PortalHome() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow={participant ? `Participant ${participant.participant_number}` : "My portal"}
+        meta={participant ? <StatusBadge tone="brand"><span className="font-mono">{participant.participant_number}</span></StatusBadge> : undefined}
         title={`Hello, ${firstName}`}
         description="Your campaigns, entries and notifications in one place."
       />

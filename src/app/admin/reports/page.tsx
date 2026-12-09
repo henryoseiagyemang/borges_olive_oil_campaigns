@@ -90,7 +90,7 @@ async function Reports({ searchParams }: { searchParams: PageProps<"/admin/repor
 export default function ReportsPage({ searchParams }: PageProps<"/admin/reports">) {
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Manage" title="Reports" description="Download campaign data as Excel or CSV." />
+      <PageHeader title="Reports" description="Download campaign data as Excel or CSV." />
       <Suspense fallback={<PageSkeleton blocks={5} grid />}>
         <Reports searchParams={searchParams} />
       </Suspense>
