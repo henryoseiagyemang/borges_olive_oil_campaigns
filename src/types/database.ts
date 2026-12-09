@@ -427,6 +427,59 @@ export type Database = {
           },
         ]
       }
+      leaderboard_snapshots: {
+        Row: {
+          campaign_id: string
+          campaign_participant_id: string
+          campaign_week_id: string | null
+          id: string
+          rank_position: number
+          taken_at: string
+          votes: number
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          campaign_participant_id: string
+          campaign_week_id?: string | null
+          id?: string
+          rank_position: number
+          taken_at?: string
+          votes: number
+        }
+        Update: {
+          campaign_id?: string
+          campaign_participant_id?: string
+          campaign_week_id?: string | null
+          id?: string
+          rank_position?: number
+          taken_at?: string
+          votes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leaderboard_snapshots_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leaderboard_snapshots_campaign_participant_id_fkey"
+            columns: ["campaign_participant_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leaderboard_snapshots_campaign_week_id_fkey"
+            columns: ["campaign_week_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_weeks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       moderation_logs: {
         Row: {
           actor_id: string | null
@@ -1310,6 +1363,7 @@ export type Database = {
       campaign_vote_stats: { Args: { p_campaign: string }; Returns: Json }
       can_edit_voting: { Args: { p_campaign: string }; Returns: boolean }
       can_read_submission_object: { Args: { p_name: string }; Returns: boolean }
+      can_see_vote_totals: { Args: { p_campaign: string }; Returns: boolean }
       can_submit_for_week: {
         Args: { p_campaign_participant: string; p_week: string }
         Returns: boolean
@@ -1328,6 +1382,24 @@ export type Database = {
           p_voter_user: string
         }
         Returns: Json
+      }
+      compute_overall_ranking: {
+        Args: { p_campaign: string }
+        Returns: {
+          campaign_participant_id: string
+          rank_position: number
+          votes: number
+          weekly: Json
+        }[]
+      }
+      compute_week_ranking: {
+        Args: { p_week: string }
+        Returns: {
+          campaign_participant_id: string
+          rank_position: number
+          submission_id: string
+          votes: number
+        }[]
       }
       create_campaign_with_weeks: { Args: { p: Json }; Returns: string }
       create_submission: {
@@ -1455,7 +1527,24 @@ export type Database = {
         }
         Returns: number
       }
+      overall_leaderboard: {
+        Args: { p_campaign: string }
+        Returns: {
+          avatar_path: string
+          full_name: string
+          participant_number: string
+          previous_rank: number
+          rank_position: number
+          votes: number
+          weekly: Json
+          weeks_entered: number
+        }[]
+      }
       owns_submission: { Args: { p_submission: string }; Returns: boolean }
+      previous_position: {
+        Args: { p_campaign: string; p_cp: string; p_week: string }
+        Returns: number
+      }
       public_entry: { Args: { p_submission: string }; Returns: Json }
       public_gallery: {
         Args: {
@@ -1554,6 +1643,10 @@ export type Database = {
       submission_id_from_path: { Args: { p_name: string }; Returns: string }
       submission_is_public: { Args: { p_submission: string }; Returns: boolean }
       submit_submission: { Args: { p_submission: string }; Returns: undefined }
+      take_leaderboard_snapshots: {
+        Args: { p_campaign: string }
+        Returns: number
+      }
       transition_submission: {
         Args: {
           p_reason?: string
@@ -1619,6 +1712,20 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      week_leaderboard: {
+        Args: { p_week: string }
+        Returns: {
+          avatar_path: string
+          cover_media_id: string
+          full_name: string
+          participant_number: string
+          previous_rank: number
+          rank_position: number
+          submission_id: string
+          submission_title: string
+          votes: number
+        }[]
       }
       week_status_rank: {
         Args: { p: Database["public"]["Enums"]["week_status"] }

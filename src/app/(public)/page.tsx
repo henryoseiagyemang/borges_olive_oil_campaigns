@@ -7,6 +7,8 @@ import { CampaignCard, CurrentThemeCard } from "@/modules/campaigns/components/p
 import { currentWeek } from "@/modules/campaigns/lib";
 import { getPublicCampaigns } from "@/modules/campaigns/server/public";
 import { LatestEntries } from "@/modules/gallery/components/latest-entries";
+import { TopThree } from "@/modules/leaderboard/components/top-three";
+import { Suspense } from "react";
 
 const steps = [
   {
@@ -73,6 +75,11 @@ async function CampaignsShowcase() {
           </div>
         </section>
       )}
+      {running.slice(0, 1).map((c) => (
+        <Suspense key={`top-${c.id}`} fallback={null}>
+          <TopThree campaignId={c.id} slug={c.slug} title={c.title} />
+        </Suspense>
+      ))}
       {running.map((c) => (
         <LatestEntries
           key={c.id}

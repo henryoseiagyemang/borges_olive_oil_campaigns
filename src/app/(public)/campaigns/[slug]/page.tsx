@@ -73,6 +73,14 @@ async function CampaignDetail({ params }: { params: PageProps<"/campaigns/[slug]
             >
               <Link href={`/campaigns/${campaign.slug}/gallery`}>View gallery</Link>
             </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-brand-ink/20 text-brand-ink dark:border-brand-ink/20 dark:text-brand-ink h-11 bg-white/70 px-5 text-base hover:bg-white dark:bg-white/70 dark:hover:bg-white"
+            >
+              <Link href={`/campaigns/${campaign.slug}/leaderboard`}>Leaderboard</Link>
+            </Button>
           </div>
         </div>
       </section>

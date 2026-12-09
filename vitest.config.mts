@@ -14,6 +14,13 @@ export default defineConfig({
           environment: "jsdom",
           include: ["tests/unit/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}"],
           setupFiles: ["tests/unit/setup.ts"],
+          // Public (non-secret) values so modules that read publicEnv can load in tests.
+          env: {
+            NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
+            NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key-not-real-0000",
+            NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+          },
         },
       },
       {

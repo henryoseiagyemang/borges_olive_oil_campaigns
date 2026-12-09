@@ -11,6 +11,7 @@ export function CampaignTabs({ campaignId }: { campaignId: string }) {
     { href: base, label: "Overview" },
     { href: `${base}/weeks`, label: "Weeks & themes" },
     { href: `${base}/participants`, label: "Participants" },
+    { href: `${base}/leaderboard`, label: "Leaderboard" },
     { href: `${base}/settings`, label: "Settings" },
     { href: `${base}/staff`, label: "Staff" },
   ];

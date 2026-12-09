@@ -11,8 +11,8 @@ Status legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ blocked
 | 4 · Submissions & moderation | ✅ | 2026-12-10. Migration live; upload and moderation screens need a signed-in check |
 | 5 · Gallery & profiles | ✅ | 2026-12-10. Migration live; needs approved entries to see it with real content |
 | 6 · Voting engine | ✅ | 2026-12-10. Migration live; real Turnstile keys and a live vote still to do |
-| 7 · Leaderboard engine | ⬜ | next |
-| 8 · Media library & exports | ⬜ | |
+| 7 · Leaderboard engine | ✅ | 2026-12-10. Migration live; needs real votes to see rankings |
+| 8 · Media library & exports | ⬜ | next |
 | 9 · Notifications UI | ⬜ | |
 | 10 · Analytics & reports | ⬜ | |
 | 11 · Users & settings | ⬜ | |
@@ -456,3 +456,47 @@ Also adds the index `submissions_public_gallery_idx`.
 **Verified end to end** on the dev server against production: a bad body gives `bad_request`; Turnstile is verified with Cloudflare; the device cookie is set httpOnly; `cast_vote` runs with the service role (`submission_not_eligible`, since no entries are approved yet); `/api/votes/state` reads the cookie back.
 
 **To do before launch:** real Turnstile keys (the test secret accepts any token). Add the three voting secrets to Vercel. Cast a real vote once an entry is approved.
+
+## Phase 7 · Leaderboard engine (2026-12-10)
+
+**Database:** migration `supabase/migrations/20261210000300_leaderboards.sql`, pushed to production.
+- Rankings are computed on read from the trigger-maintained `participant_week_tallies`, with eligibility applied at read time: the participant's entry for the week is **currently approved**, the participation is active, and the campaign is public. Flagging, rejecting or disqualifying therefore takes effect immediately, with no rewrite of totals.
+- **Tie policy (weekly and overall alike):** `RANK() OVER (ORDER BY votes DESC)`, giving 1, 2, 2, 4; tied rows are listed by participant number.
+- `compute_week_ranking` and `compute_overall_ranking` are internal; the overall ranking sums eligible weeks and includes a `weekly` breakdown.
+- `week_leaderboard(week)` and `overall_leaderboard(campaign)`: public, SECURITY DEFINER, with public-safe fields only. Vote counts (and the weekly vote breakdown) are returned only if the campaign shows totals, or to the campaign's staff (`can_see_vote_totals`). Positions are always shown. `previous_rank` comes from the latest snapshot at least ~50 minutes old.
+- `leaderboard_snapshots`: internal, no API access. `take_leaderboard_snapshots` covers voting and closed weeks plus overall. `run_scheduler` takes **hourly** snapshots for campaigns with voting activity, takes a final snapshot once a campaign completes, and then sends **`final_leaderboard`** to participants once. It prunes snapshots older than 30 days for active campaigns and runs `reconcile_tallies()` nightly at about 03:00 UTC.
+- Columns are named `rank_position` and `previous_rank`, because `position` is a PostgreSQL keyword.
+
+**App:** `src/modules/leaderboard`.
+- Live queries (not cached) through the session client, so staff see hidden counts.
+- `Podium`: top three on arched plinths, ordered 2 · 1 · 3, with shared labels for ties.
+- `RankingTable`: rank, ▲/▼ movement, avatar, name, number, entry (weekly) or weekly mini-bars with weeks entered (overall), and votes when visible; the viewer's row is highlighted.
+- `LiveRefresh`: Supabase Realtime on tally changes (debounced `router.refresh`) plus a 60-second fallback poll; shows a "Live" indicator.
+- `LeaderboardView`: Overall and per-week tabs (dot on the week being voted on), podium, table and an explanation of the tie rule.
+- Pages:
+  - `/campaigns/[slug]/leaderboard` (public);
+  - a **Leaderboard** tab in the admin campaign editor (staff see counts);
+  - a home-page "Leading the way" podium for the running campaign;
+  - portal **Performance** (overall position, movement and weekly breakdown per campaign).
+- The campaign page gained a "Leaderboard" button.
+
+**Tests:** 168 passing.
+- `tests/db/leaderboards.test.ts` (8 tests):
+  - 1, 2, 2, 4 ties ordered by number;
+  - hidden counts, with positions kept, except for staff;
+  - updates on invalidation;
+  - disqualified and flagged entries dropped;
+  - overall sums with the weekly breakdown;
+  - isolation per campaign;
+  - movement from an hour-old snapshot;
+  - at most hourly snapshots;
+  - snapshots not readable through the API.
+- `tests/unit/leaderboard-ui.test.tsx` (4 tests): podium ties and hidden totals, table counts and highlight, accessible movement text.
+- The unit test setup now has Testing Library cleanup and public test env values.
+
+**Verified:**
+- build, lint and tests pass;
+- on production, anon gets empty boards for unknown campaigns and is denied the snapshots and internal ranking functions;
+- the new routes respond, with protected routes redirecting, and the log is clean.
+
+**Not yet seen with real votes:** needs approved entries and votes on production.

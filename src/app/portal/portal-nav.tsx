@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Flag, Images, LayoutDashboard, Upload, UserRound } from "lucide-react";
+import { Bell, Flag, Images, LayoutDashboard, Trophy, Upload, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Items are added here as each portal module ships (see docs/06-roadmap.md).
@@ -11,6 +11,7 @@ const items = [
   { href: "/portal/campaigns", label: "Campaigns", icon: Flag },
   { href: "/portal/submit", label: "Submit", icon: Upload },
   { href: "/portal/submissions", label: "My entries", icon: Images },
+  { href: "/portal/performance", label: "Performance", icon: Trophy },
   { href: "/portal/notifications", label: "Notifications", icon: Bell },
   { href: "/portal/profile", label: "Profile", icon: UserRound },
 ] as const;
