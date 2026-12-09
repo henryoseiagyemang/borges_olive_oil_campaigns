@@ -43,7 +43,7 @@ export default async function MySubmissionsPage() {
                 <div className="relative flex aspect-[4/3] items-center justify-center bg-muted">
                   {e.cover?.thumbUrl || (e.cover?.kind === "image" && e.cover.url) ? (
                     // eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage
-                    <img src={e.cover.thumbUrl ?? e.cover.url ?? ""} alt="" className="size-full object-cover" />
+                    <img src={e.cover.thumbUrl ?? e.cover.url ?? ""} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
                   ) : e.cover?.kind === "video" ? (
                     <Film className="size-8 text-muted-foreground" />
                   ) : (

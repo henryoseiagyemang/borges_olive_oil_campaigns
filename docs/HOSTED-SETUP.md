@@ -1,6 +1,6 @@
 # Hosted Supabase Setup (no Docker)
 
-Development runs against a **hosted Supabase project** instead of a local Docker stack. Migrations, auth settings, Edge Functions and generated types are all managed from this repo with the Supabase CLI (installed as a dev dependency, so use `npx supabase …`). The fast database tests (`npm run test:db`) still run locally on PGlite, so they never touch the hosted project.
+Development runs against a **hosted Supabase project** instead of a local Docker stack. Migrations, auth settings and generated types are all managed from this repo with the Supabase CLI (installed as a dev dependency, so use `npx supabase …`). The fast database tests (`npm run test:db`) still run locally on PGlite, so they never touch the hosted project.
 
 > **One project = production.** The linked project's default (main) database is the live database. There is no separate dev project and no Supabase Branching. Local development (`npm run dev`) and the live Vercel site both talk to it, so follow the rules below.
 
@@ -99,10 +99,8 @@ Choose **one** of:
 ## 7. Connect the Supabase MCP (optional, recommended)
 Connect the Supabase MCP server to Claude Code with access to this project. That lets Claude inspect the live schema, run Supabase's **security and performance advisors**, and check RLS directly. Prefer a read-only or development-scoped connection.
 
-## 8. Edge Functions and voting secrets (from Phase 4 onwards)
-```bash
-npm run functions:deploy        # deploys via the API, no Docker needed (finalize-media)
-```
+## 8. Voting secrets
+There are no Edge Functions to deploy: upload checks, voting and exports all run in the Next.js app.
 Voting (Phase 6) runs in the Next.js app, so its secrets live in `.env.local` / Vercel, not in Supabase: `TURNSTILE_SECRET_KEY`, `VOTE_HASH_SALT`, `VOTE_DEVICE_SECRET` (each `openssl rand -hex 32`, except the Turnstile key).
 
 ## 9. Verification checklist

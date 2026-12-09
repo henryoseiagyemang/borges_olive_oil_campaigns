@@ -79,7 +79,7 @@ export default async function CampaignsPage() {
                         <span className="size-10 shrink-0 overflow-hidden rounded-lg bg-brand-yellow/40">
                           {thumb && (
                             // eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail from public bucket
-                            <img src={thumb} alt="" className="size-full object-cover" />
+                            <img src={thumb} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
                           )}
                         </span>
                         <div className="min-w-0">

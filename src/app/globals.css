@@ -70,8 +70,11 @@
   --card-foreground: #f6f1e3;
   --popover: #1d1a13;
   --popover-foreground: #f6f1e3;
-  --primary: var(--brand-red);
-  --primary-foreground: #ffffff;
+  /* Dark mode: a lighter brand red carries dark ink, so it passes WCAG AA both
+     as a button (5.6:1) and as link text on dark surfaces (≥5.3:1). The deep
+     --brand-red stays for decorative banner shapes. */
+  --primary: #f05a6c;
+  --primary-foreground: var(--brand-ink);
   --secondary: var(--brand-yellow);
   --secondary-foreground: var(--brand-ink);
   --muted: #2a271f;

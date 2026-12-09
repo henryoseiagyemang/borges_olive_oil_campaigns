@@ -45,3 +45,8 @@ next-env.d.ts
 
 # Vitest browser-mode failure screenshots
 .vitest/
+
+# Playwright
+/playwright-report/
+/test-results/
+/blob-report/

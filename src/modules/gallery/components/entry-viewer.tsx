@@ -84,7 +84,7 @@ export function EntryViewer({ entry, className }: { entry: PublicEntry; classNam
                 )}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- thumbnail via /media redirect */}
-                <img src={mediaUrl(m.id, "thumb")} alt="" className="size-full object-cover" />
+                <img src={mediaUrl(m.id, "thumb")} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
                 {m.kind === "video" && <Play className="absolute inset-0 m-auto size-4 fill-white text-white" />}
               </button>
             </li>

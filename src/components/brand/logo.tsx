@@ -27,7 +27,7 @@ export function BorgesLogo({
         className="relative overflow-hidden rounded-xl bg-brand-yellow shadow-sm ring-1 ring-black/5"
         style={{ width: size, height: size }}
       >
-        <Image src="/brand/borges-logo.jpg" alt="Borges" fill sizes={`${size}px`} className="object-cover" priority />
+        <Image src="/brand/borges-logo.jpg" alt={withWordmark ? "" : "Borges"} fill sizes={`${size}px`} className="object-cover" priority />
       </span>
       {withWordmark && (
         <span className={cn("flex flex-col leading-none", onBrand && "text-brand-ink")}>
@@ -41,7 +41,9 @@ export function BorgesLogo({
   );
   if (!href) return mark;
   return (
-    <Link href={href} aria-label="Borges Campaigns home" className="rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+    // With the wordmark, the visible text names the link (so voice control users
+    // can say what they see); the logo image is then decorative.
+    <Link href={href} aria-label={withWordmark ? undefined : "Borges Campaigns home"} className="rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
       {mark}
     </Link>
   );

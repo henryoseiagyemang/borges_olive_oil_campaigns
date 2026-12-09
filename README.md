@@ -1,7 +1,7 @@
 # Borges Campaigns
 
 Campaign participation, media submission and voting platform for Borges.
-Built with Next.js 16, Tailwind v4, shadcn/ui and Supabase (Postgres, Auth, Storage, Edge Functions).
+Built with Next.js 16, Tailwind v4, shadcn/ui and Supabase (Postgres, Auth, Storage, Realtime). Deployed on Vercel: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 - Design docs: [`docs/`](docs/) (start with [01 FRD](docs/01-functional-requirements.md) and [05 Architecture](docs/05-architecture.md))
 - Progress: [`docs/PROGRESS.md`](docs/PROGRESS.md)
@@ -37,9 +37,9 @@ No SMTP email provider is needed: participants and staff use Google sign-in, and
 | `npm run lint` | ESLint (includes the service-role import guard) |
 | `npm test` | Unit, database (PGlite) and browser (headless Chromium) tests. First run: `npx playwright install chromium` |
 | `npm run test:db` | Applies every migration to in-process Postgres (PGlite) and runs RLS/RPC tests. No Docker needed |
-| `npm run e2e` | Playwright end-to-end tests |
+| `npm run e2e` | Playwright end-to-end tests against a production build (signed-out flows, guards, headers, axe accessibility); `E2E_BASE_URL=https://… npm run e2e` checks a deployment |
 | `npm run db:link` / `db:status` / `db:push` | Link the hosted project, list remote migrations, apply new migrations |
 | `npm run db:types` | Generate TypeScript types from the linked project |
 | `npm run config:diff` / `config:push` | Preview/apply auth settings from `supabase/config.jsonc` |
-| `npm run functions:deploy` | Deploy Edge Functions (no Docker) |
 | `npm run check` | typecheck + lint + tests |
+| `npm run db:advisors` | Supabase security/performance advisors on the hosted project (read-only) |

@@ -16,7 +16,7 @@ Status legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ blocked
 | 9 · Notifications UI | ✅ | 2026-12-11. Migration live |
 | 10 · Analytics & reports | ✅ | 2026-12-11. Migration live; charts fill in once real votes and entries exist |
 | 11 · Users & settings | ✅ | 2026-12-12. Migration live; a signed-in check of the new screens is still to do |
-| 12 · Hardening & release | ⬜ | next |
+| 12 · Hardening & release | ✅ | 2026-12-13. Migration live; deploying to Vercel and the signed-in release checklist (docs/DEPLOYMENT.md §7) remain |
 
 ---
 
@@ -638,3 +638,62 @@ Plus export ready and account notices (disqualify, reinstate, extensions). The `
 - typecheck, lint, build and tests pass;
 - on production, anon can't execute any new function and no API role can `UPDATE` `platform_settings`;
 - signed out, the new admin pages redirect to login, and public pages render with a clean log.
+
+## Phase 12 · Hardening & release (2026-12-13)
+
+**Security review on production (Supabase advisors and catalog queries):**
+- No table without RLS, no security definer function without a pinned `search_path`, and no unindexed foreign key.
+- **Fixed** (migration `supabase/migrations/20261213000100_hardening.sql`, pushed):
+  - `anon` and `authenticated` held `TRUNCATE` on 8 and 22 tables respectively. RLS doesn't cover TRUNCATE; the Data API can't issue it, but the grants are now revoked, including default privileges for future tables.
+  - API roles could execute 3 trigger functions; that grant is revoked.
+  - `anon`'s unused grant on `campaign_admins` is dropped.
+- **Remaining advisor findings are by design** and are listed in DEPLOYMENT.md §1.
+- **New `tests/db/security-catalog.test.ts`** (8 tests) locks this in for every future migration:
+  - RLS is enabled everywhere;
+  - `search_path` is pinned;
+  - anon can execute only security definer functions on an explicit allowlist;
+  - no trigger function is exposed to API roles;
+  - anon has no write privileges, and signed-in users have none on derived or internal tables;
+  - the tables anon can read are pinned;
+  - the bucket privacy map is pinned.
+
+**Headers (next.config.ts):**
+- Added `worker-src 'self' blob:`. mediabunny can run its encoder in a blob worker, which the old CSP would have blocked in production.
+- Added `manifest-src`, plus `upgrade-insecure-requests` and HSTS (2 years, including subdomains) in production.
+- Added `Cross-Origin-Opener-Policy: same-origin` (sign-in is a redirect, not a popup) and a stricter `Permissions-Policy`.
+
+**Accessibility (axe, WCAG 2.1 AA, light and dark):**
+- Dark mode `--primary` is now `#f05a6c` with dark ink text. The old `#e0324a` failed both as a button with white text (4.44:1) and as link text on dark surfaces (3.9:1); the new colour passes both at ≥ 5.3:1. The deep brand red stays for decorative banner shapes.
+- The info badge text is now `sky-800` (it was 3.5:1 on the yellow hero).
+- The completed-week marker uses the success tokens (white on light olive was 2.6:1 in dark mode).
+- With the wordmark visible, the logo link takes its name from the visible text (`label-content-name-mismatch`).
+- Added a branded `app/not-found.tsx`. With Cache Components, a not-found response streams as HTTP 200 with `noindex`, which is the documented behaviour.
+
+**Performance:**
+- mediabunny (634 KB) loads only through a dynamic import when someone picks a video, and Recharts (433 KB) only on `/admin`.
+- List thumbnails are now lazy-loaded.
+- Raw `<img>` tags are kept on purpose: they show short-lived signed URLs, which the image optimiser can't cache.
+
+**Playwright** (`playwright.config.ts`, `e2e/`, 41 checks on desktop Chrome and Pixel 7):
+- These run against a production build, or against a deployment via `E2E_BASE_URL`. They are read-only against the live database.
+- Covered:
+  - public pages and the 404 page;
+  - Google-only sign-in;
+  - the theme toggle;
+  - guards on every portal and admin area (with `next` preserved);
+  - API refusals (reports 401, job endpoint 401 with no or wrong secret, malformed vote 400 with `no-store`);
+  - the open-redirect check;
+  - security headers and zero CSP violations on load;
+  - axe on public and auth pages in both themes.
+
+**Docs:**
+- New `docs/DEPLOYMENT.md`: Vercel project and environment matrix, preview protection, Supabase URLs, scheduler check, Google and Turnstile setup, first-run settings, the automated and manual release checklist, launch cleanup, rollback and monitoring.
+- Removed stale Edge Function references from the README, HOSTED-SETUP and the architecture and security docs, and removed the `functions:deploy` script; media checks run in the app. Added `npm run db:advisors`.
+
+**Tests:** 217 Vitest tests (unit, DB, browser) and 41 Playwright checks pass. Typecheck, lint and build are clean.
+
+**Still to do (needs your accounts):**
+- deploy to Vercel with real Turnstile keys and the production secrets;
+- point the Supabase site URL and Google origins at the live domain;
+- run `E2E_BASE_URL=… npm run e2e` against it;
+- work through the signed-in checklist in DEPLOYMENT.md §7.

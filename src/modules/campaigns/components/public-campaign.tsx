@@ -125,7 +125,7 @@ export function WeekTimeline({ weeks, timezone }: { weeks: PublicWeek[]; timezon
             <span
               className={cn(
                 "relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full border-2",
-                done && "border-brand-olive bg-brand-olive text-white",
+                done && "border-success bg-success text-success-foreground",
                 current && "border-primary bg-primary text-primary-foreground",
                 !done && !current && "border-border bg-background text-muted-foreground",
               )}

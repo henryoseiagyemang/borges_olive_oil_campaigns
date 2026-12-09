@@ -4,7 +4,7 @@ export type Tone = "neutral" | "info" | "success" | "warning" | "danger" | "bran
 
 const toneClass: Record<Tone, string> = {
   neutral: "bg-muted text-muted-foreground ring-border",
-  info: "bg-sky-500/10 text-sky-700 ring-sky-500/25 dark:text-sky-300",
+  info: "bg-sky-500/10 text-sky-800 ring-sky-500/25 dark:text-sky-300",
   success: "bg-brand-olive/12 text-brand-olive ring-brand-olive/25",
   warning: "bg-amber-500/12 text-amber-700 ring-amber-500/25 dark:text-amber-300",
   danger: "bg-destructive/10 text-destructive ring-destructive/25",
