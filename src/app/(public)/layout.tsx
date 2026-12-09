@@ -6,10 +6,20 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSessionUser } from "@/lib/authz/session";
 import { UserMenu } from "@/modules/auth";
+import { NotificationBell } from "@/modules/notifications";
+import { countMyUnread } from "@/modules/notifications/server/queries";
 
 async function HeaderAuth() {
   const user = await getSessionUser();
-  if (user) return <UserMenu user={user} />;
+  if (user) {
+    const unread = await countMyUnread();
+    return (
+      <div className="flex items-center gap-1">
+        <NotificationBell userId={user.id} initialUnread={unread} />
+        <UserMenu user={user} />
+      </div>
+    );
+  }
   return (
     <div className="flex items-center gap-1.5">
       <Button asChild variant="ghost" size="lg">

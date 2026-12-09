@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/authz/session";
 import { UserMenu } from "@/modules/auth";
 import { countMyUnread } from "@/modules/notifications/server/queries";
+import { NotificationBell } from "@/modules/notifications";
 import { PortalNav } from "./portal-nav";
 
 async function PortalShell({ children }: { children: React.ReactNode }) {
@@ -16,6 +17,7 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <BorgesLogo size={36} />
           <div className="flex items-center gap-1">
+            <NotificationBell userId={user.id} initialUnread={unread} />
             <ThemeToggle />
             <UserMenu user={user} />
           </div>

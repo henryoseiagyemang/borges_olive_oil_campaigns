@@ -1804,6 +1804,10 @@ export type Database = {
       restore_vote: { Args: { p_vote: string }; Returns: undefined }
       revoke_super_admin: { Args: { p_user: string }; Returns: undefined }
       run_scheduler: { Args: Record<PropertyKey, never>; Returns: number }
+      send_scheduled_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       set_account_status: {
         Args: {
           p_reason?: string
@@ -1815,6 +1819,10 @@ export type Database = {
       set_campaign_status: {
         Args: { p_action: string; p_campaign: string; p_reason?: string }
         Returns: Database["public"]["Enums"]["campaign_status"]
+      }
+      set_notification_preferences: {
+        Args: { p_disabled: string[] }
+        Returns: undefined
       }
       set_week_status: {
         Args: { p_action: string; p_week: string }

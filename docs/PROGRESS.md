@@ -13,8 +13,8 @@ Status legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ blocked
 | 6 · Voting engine | ✅ | 2026-12-10. Migration live; real Turnstile keys and a live vote still to do |
 | 7 · Leaderboard engine | ✅ | 2026-12-10. Migration live; needs real votes to see rankings |
 | 8 · Media library & exports | ✅ | 2026-12-10. Migration live; first real export to try |
-| 9 · Notifications UI | ⬜ | next |
-| 10 · Analytics & reports | ⬜ | |
+| 9 · Notifications UI | ✅ | 2026-12-11. Migration live |
+| 10 · Analytics & reports | ⬜ | next |
 | 11 · Users & settings | ⬜ | |
 | 12 · Hardening & release | ⬜ | |
 
@@ -543,3 +543,40 @@ Also adds the index `submissions_public_gallery_idx`.
 - pages redirect when signed out.
 
 **Not yet run end to end with real files** (production has no media yet). Note for Vercel: set `JOBS_SECRET` and `NEXT_PUBLIC_APP_URL` to the deployed URL so continuation requests reach the app.
+
+## Phase 9 · Notifications (2026-12-11)
+
+**Database:** migration `supabase/migrations/20261211000100_notifications.sql`, pushed to production.
+- `send_scheduled_reminders()` runs from `run_scheduler()` every 5 minutes, each reminder deduplicated per week via `scheduler_events`:
+  - **`submission_deadline_soon`**: the deadline is less than 24 hours away; sent only to active participants who **haven't** submitted for that week (pending, approved or flagged entries count as submitted);
+  - **`voting_closing_soon`**: voting closes within 24 hours; sent to participants whose entry that week is approved.
+  It also deletes read notifications older than 180 days. Service role only.
+- `set_notification_preferences(muted[])`: saves the caller's in-app on/off choice for every configurable type in one call. Account notices (`system`) are always on.
+
+**Event coverage (§13), all in-app:**
+- campaign published;
+- registration opened;
+- new weekly theme (week opens);
+- submission received, approved and rejected;
+- deadline approaching;
+- voting opened;
+- voting closing soon;
+- campaign completed;
+- final leaderboard.
+
+Plus export ready and account notices (disqualify, reinstate, extensions). The `notification_deliveries` outbox, together with the `notification_channels` platform setting, is ready for email and SMS workers.
+
+**App:** `src/modules/notifications`.
+- `NotificationBell` in the portal, admin and public headers (signed in):
+  - unread badge;
+  - Supabase Realtime on the user's own inserts (RLS-scoped) for a live badge and a toast with "View";
+  - dropdown of the 8 latest, with mark-as-read on click, "Mark all read", and links to "See all" and Settings.
+- **Notification centre** `/portal/notifications`: All / Unread tabs; per-type icons; click to open and mark read; mark all read.
+- **Settings** `/portal/notifications/preferences`: grouped switches (Campaign news / Your entries / Staff, the last for staff only), saved in one action.
+- The `NotificationType` union moved to `src/types/notifications.ts`, because the DB types are now generated.
+
+**Tests:** 187 passing.
+- `tests/db/notifications.test.ts` (5 tests): the deadline reminder goes only to non-entrants, once; the voting-closing reminder goes only to approved entrants, once; reminders can't be triggered by API roles; muting works per user; anon can't set preferences.
+- `tests/unit/notifications.test.ts` (2 tests): consistency between the UI type catalogue and the database CHECK list, and between settings and the SQL preferences list.
+
+**Verified:** build, lint and tests pass; on production, the reminder function is denied to anon; the new pages respond (protected ones redirect), with a clean log.

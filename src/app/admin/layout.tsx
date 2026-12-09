@@ -1,14 +1,12 @@
-import Link from "next/link";
 import { Suspense } from "react";
-import { Bell } from "lucide-react";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { requireStaff } from "@/lib/authz/session";
 import { UserMenu } from "@/modules/auth";
 import { countMyUnread } from "@/modules/notifications/server/queries";
+import { NotificationBell } from "@/modules/notifications";
 import { countPendingReviews } from "@/modules/submissions/server/queries";
 import { AdminSidebar } from "./admin-sidebar";
 
@@ -24,12 +22,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
           <Separator orientation="vertical" className="mx-1 h-5" />
           <span className="text-sm font-medium text-muted-foreground">Admin</span>
           <div className="ml-auto flex items-center gap-1">
-            <Button asChild variant="ghost" size="icon" className="relative" aria-label={`Notifications (${unread} unread)`}>
-              <Link href="/portal/notifications">
-                <Bell />
-                {unread > 0 && <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />}
-              </Link>
-            </Button>
+            <NotificationBell userId={user.id} initialUnread={unread} />
             <ThemeToggle />
             <UserMenu user={user} />
           </div>
