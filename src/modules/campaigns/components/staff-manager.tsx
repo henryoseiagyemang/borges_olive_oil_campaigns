@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/shared/status-badge";
 import {
@@ -18,7 +19,7 @@ import {
   SwitchField,
   TextField,
 } from "@/components/shared/form-fields";
-import { assignStaff, removeStaff } from "../actions";
+import { assignStaff, removeStaff, updateStaff } from "../actions";
 import { staffSchema, type StaffForm } from "../schemas";
 
 type StaffMember = {
@@ -81,12 +82,16 @@ export function StaffManager({
                         <p className="text-xs text-muted-foreground">{s.email}</p>
                       </TableCell>
                       <TableCell>
-                        <div className="flex flex-wrap gap-1.5">
-                          <StatusBadge tone={s.role === "campaign_admin" ? "brand" : "info"}>
-                            {s.role === "campaign_admin" ? "Campaign admin" : "Moderator"}
-                          </StatusBadge>
-                          {canVote && <StatusBadge tone="neutral">Can edit voting</StatusBadge>}
-                        </div>
+                        {canManage ? (
+                          <StaffRoleEditor campaignId={campaignId} member={s} canEditVoting={Boolean(canVote)} />
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5">
+                            <StatusBadge tone={s.role === "campaign_admin" ? "brand" : "info"}>
+                              {s.role === "campaign_admin" ? "Campaign admin" : "Moderator"}
+                            </StatusBadge>
+                            {canVote && <StatusBadge tone="neutral">Can edit voting</StatusBadge>}
+                          </div>
+                        )}
                       </TableCell>
                       {canManage && (
                         <TableCell>
@@ -148,6 +153,50 @@ export function StaffManager({
           </CardContent>
         </Card>
       )}
+    </div>
+  );
+}
+
+const selectClass =
+  "h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 dark:bg-input/30";
+
+/** Inline role + permission editor; each change saves immediately (audited, and the person is notified). */
+function StaffRoleEditor({
+  campaignId,
+  member,
+  canEditVoting,
+}: {
+  campaignId: string;
+  member: StaffMember;
+  canEditVoting: boolean;
+}) {
+  const [pending, start] = useTransition();
+  const save = (role: StaffMember["role"], voting: boolean) =>
+    start(async () => {
+      const r = await updateStaff(campaignId, member.user_id, { role, canEditVoting: voting });
+      if (!r.ok) toast.error(r.error.message);
+      else toast.success(`${member.full_name}'s role updated`);
+    });
+  const switchId = `voting-${member.user_id}`;
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <select
+        aria-label={`Role for ${member.full_name}`}
+        className={selectClass}
+        value={member.role}
+        disabled={pending}
+        onChange={(e) => save(e.target.value as StaffMember["role"], false)}
+      >
+        <option value="moderator">Moderator</option>
+        <option value="campaign_admin">Campaign admin</option>
+      </select>
+      {member.role === "moderator" && (
+        <label htmlFor={switchId} className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Switch id={switchId} checked={canEditVoting} disabled={pending} onCheckedChange={(v) => save("moderator", v)} />
+          Can edit voting
+        </label>
+      )}
+      {pending && <Spinner />}
     </div>
   );
 }

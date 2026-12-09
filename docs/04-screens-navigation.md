@@ -56,8 +56,9 @@ Sidebar:
 | `/admin/media` | Media library: filters, grid/list toggle, preview/play, multi-select, download, "Export week" / "Export campaign", export history tab |
 | `/admin/votes` | Vote audit table, suspicious flag filter, invalidate/restore with reason |
 | `/admin/reports` | Report cards (participants, submissions, weekly votes, overall leaderboard, campaign summary) × CSV / XLSX |
-| `/admin/users` | Users table, roles, suspend/reinstate, grant super admin |
-| `/admin/settings` | Platform settings |
+| `/admin/users` | Users table (search, role/status filters); `/admin/users/[id]`: roles, staff assignments, participation, suspend/reinstate, grant/remove super admin, recent activity (super admin) |
+| `/admin/settings` | Platform settings: support email, default time zone, site banner (super admin) |
+| `/admin/audit` | Audit log feed with campaign/category/person filters (super admin: all; campaign admin: own campaigns) |
 
 ## Shared UX states
 - **Loading:** route-level `loading.tsx` skeletons matching the final layout.

@@ -5,7 +5,17 @@ import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 
 /** IANA time zone picker (native select: fast with ~400 options, keyboard searchable). */
-export function TimezoneField<T extends FieldValues>({ form, name }: { form: UseFormReturn<T>; name: Path<T> }) {
+export function TimezoneField<T extends FieldValues>({
+  form,
+  name,
+  label = "Campaign time zone",
+  description = "Public dates are shown in this zone. You enter dates in your own local time.",
+}: {
+  form: UseFormReturn<T>;
+  name: Path<T>;
+  label?: string;
+  description?: string;
+}) {
   const zones = useMemo(() => {
     try {
       return Intl.supportedValuesOf("timeZone");
@@ -16,7 +26,7 @@ export function TimezoneField<T extends FieldValues>({ form, name }: { form: Use
   const id = `field-${name}`;
   return (
     <Field>
-      <FieldLabel htmlFor={id}>Campaign time zone</FieldLabel>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <select
         id={id}
         className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
@@ -29,7 +39,7 @@ export function TimezoneField<T extends FieldValues>({ form, name }: { form: Use
           </option>
         ))}
       </select>
-      <FieldDescription>Public dates are shown in this zone. You enter dates in your own local time.</FieldDescription>
+      <FieldDescription>{description}</FieldDescription>
     </Field>
   );
 }

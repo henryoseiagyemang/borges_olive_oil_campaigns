@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ChevronLeft, Mail, Phone } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { requireStaff } from "@/lib/authz/session";
@@ -65,8 +66,15 @@ export default async function ParticipantPage({ params }: PageProps<"/admin/part
             </div>
           </div>
         </div>
-        {user.isSuperAdmin && user.id !== profile.id && (
-          <AccountStatusControl userId={profile.id} name={profile.full_name} status={profile.account_status} />
+        {user.isSuperAdmin && (
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link href={`/admin/users/${profile.id}`}>Roles & account</Link>
+            </Button>
+            {user.id !== profile.id && (
+              <AccountStatusControl userId={profile.id} name={profile.full_name} status={profile.account_status} />
+            )}
+          </div>
         )}
       </div>
 

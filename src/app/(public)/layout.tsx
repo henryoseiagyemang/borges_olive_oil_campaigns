@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { BorgesLogo } from "@/components/brand/logo";
+import { SiteBanner, SupportContact } from "@/components/shared/site-banner";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,6 +36,7 @@ async function HeaderAuth() {
 export default function PublicLayout({ children }: LayoutProps<"/">) {
   return (
     <>
+      <SiteBanner />
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">
@@ -57,7 +59,10 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
       <footer className="border-t border-border/70 bg-muted/40">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:px-6">
           <BorgesLogo size={28} />
-          <p>© Borges. Campaign entries remain the property of their creators.</p>
+          <div className="space-y-1 sm:text-right">
+            <p>© Borges. Campaign entries remain the property of their creators.</p>
+            <SupportContact />
+          </div>
         </div>
       </footer>
     </>

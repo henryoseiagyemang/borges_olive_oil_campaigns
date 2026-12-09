@@ -8,14 +8,19 @@ import { UserMenu } from "@/modules/auth";
 import { countMyUnread } from "@/modules/notifications/server/queries";
 import { NotificationBell } from "@/modules/notifications";
 import { countPendingReviews } from "@/modules/submissions/server/queries";
+import { isCampaignAdminAnywhere } from "@/modules/users/server/queries";
 import { AdminSidebar } from "./admin-sidebar";
 
 async function AdminShell({ children }: { children: React.ReactNode }) {
   const user = await requireStaff();
-  const [unread, pendingReviews] = await Promise.all([countMyUnread(), countPendingReviews()]);
+  const [unread, pendingReviews, canViewAudit] = await Promise.all([
+    countMyUnread(),
+    countPendingReviews(),
+    user.isSuperAdmin ? true : isCampaignAdminAnywhere(user.id),
+  ]);
   return (
     <SidebarProvider>
-      <AdminSidebar isSuperAdmin={user.isSuperAdmin} pendingReviews={pendingReviews} />
+      <AdminSidebar isSuperAdmin={user.isSuperAdmin} canViewAudit={canViewAudit} pendingReviews={pendingReviews} />
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md">
           <SidebarTrigger />

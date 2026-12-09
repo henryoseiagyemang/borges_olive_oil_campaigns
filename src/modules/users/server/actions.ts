@@ -1,10 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { getAdminSupabase } from "@/lib/supabase/admin";
-import { fail, fromDb, ok, type Result } from "@/lib/errors";
+import { fail, fromDb, fromZod, ok, type Result } from "@/lib/errors";
+import { PLATFORM_SETTINGS_TAG } from "@/lib/platform-settings";
+import { SETTING_KEYS, settingsSchema } from "../schemas";
 
 const input = z.object({
   userId: z.uuid(),
@@ -45,5 +47,44 @@ export async function setAccountStatus(raw: unknown): Promise<Result> {
   }
 
   revalidatePath("/admin", "layout");
+  return ok(undefined);
+}
+
+/**
+ * Grants or revokes the global super admin role. Roles are read from the
+ * database on every request, so the change applies on the person's next page.
+ */
+export async function setSuperAdmin(raw: unknown): Promise<Result> {
+  const parsed = z.object({ userId: z.uuid(), grant: z.boolean() }).safeParse(raw);
+  if (!parsed.success) return fail("invalid", "Invalid request.");
+  const { userId, grant } = parsed.data;
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.rpc(grant ? "grant_super_admin" : "revoke_super_admin", { p_user: userId });
+  if (error) return fromDb(error);
+  revalidatePath("/admin", "layout");
+  return ok(undefined);
+}
+
+/** Saves the editable platform settings; each changed key is validated and audited in the database. */
+export async function savePlatformSettings(raw: unknown): Promise<Result> {
+  const parsed = settingsSchema.safeParse(raw);
+  if (!parsed.success) return fromZod(parsed.error);
+  const supabase = await getServerSupabase();
+  for (const key of SETTING_KEYS) {
+    const value = parsed.data[key];
+    const { error } = await supabase.rpc("update_platform_setting", {
+      p_key: key,
+      p_value: key === "maintenance_banner" && !value ? null : value,
+    });
+    if (error) {
+      const result = fromDb(error);
+      if (!result.ok && result.error.code === "rule_violation") {
+        return fail("validation_error", result.error.message, { [key]: [result.error.message] });
+      }
+      return result;
+    }
+  }
+  updateTag(PLATFORM_SETTINGS_TAG);
+  revalidatePath("/admin/settings");
   return ok(undefined);
 }

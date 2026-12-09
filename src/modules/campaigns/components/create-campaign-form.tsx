@@ -22,7 +22,7 @@ function nextMonday9am(weeksAhead = 2) {
   return d;
 }
 
-export function CreateCampaignForm() {
+export function CreateCampaignForm({ defaultTimezone }: { defaultTimezone?: string }) {
   const router = useRouter();
   const start = nextMonday9am();
   const form = useForm<Values>({
@@ -34,7 +34,7 @@ export function CreateCampaignForm() {
       description: "",
       objective: "",
       terms: "",
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      timezone: defaultTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       startDate: isoToLocalInput(start.toISOString()),
       durationWeeks: 4,
       registrationOpensAt: isoToLocalInput(new Date(start.getTime() - 7 * 86_400_000).toISOString()),

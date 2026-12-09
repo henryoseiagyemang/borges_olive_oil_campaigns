@@ -15,8 +15,8 @@ Status legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ blocked
 | 8 · Media library & exports | ✅ | 2026-12-10. Migration live; first real export to try |
 | 9 · Notifications UI | ✅ | 2026-12-11. Migration live |
 | 10 · Analytics & reports | ✅ | 2026-12-11. Migration live; charts fill in once real votes and entries exist |
-| 11 · Users & settings | ⬜ | next |
-| 12 · Hardening & release | ⬜ | |
+| 11 · Users & settings | ✅ | 2026-12-12. Migration live; a signed-in check of the new screens is still to do |
+| 12 · Hardening & release | ⬜ | next |
 
 ---
 
@@ -600,3 +600,41 @@ Plus export ready and account notices (disqualify, reinstate, extensions). The `
 - `tests/unit/xlsx.test.ts` (2 tests): the package structure, escaping, numeric cells and frozen header, and the CSV number and formula rules. A generated workbook was also opened with openpyxl and read back correctly.
 
 **Verified:** typecheck, lint, build and tests pass. Signed out, `/admin` and `/admin/reports` redirect to login, the report API returns 401, and an unknown report returns 400.
+
+## Phase 11 · Users, permissions & settings (2026-12-12)
+
+**Database:** migration `supabase/migrations/20261212000100_users_settings.sql`, pushed to production.
+- `admin_list_users` (search by name, email or BRG number; filter by role and account status; paged with a total) and `admin_get_user` (profile, super admin status, staff assignments, participation). Both are for super admins only.
+- `grant_super_admin` / `revoke_super_admin` now notify the person and audit only real changes. Suspended accounts can't be promoted, and concurrent revokes are serialised so the last super admin can never be removed.
+- **Staff:** the new `update_campaign_staff` changes a member's role or moderator voting permission. `assign_campaign_staff` and `remove_campaign_staff` now notify the person, and every staff change is audited (`staff.assigned` / `staff.updated` / `staff.removed`). Permissions are normalised: only `can_edit_voting`, and only for moderators.
+- **Settings:** `update_platform_setting` validates each key (support email, IANA time zone, banner of at most 200 characters, where empty means hidden) and audits the before and after values. Direct `UPDATE` on `platform_settings` is revoked, so this RPC is the only write path. `notification_channels` stays deployment-managed.
+- **Audit:** `list_audit_logs` is a keyset-paginated feed with names resolved on the server. Super admins see everything, including actor emails; campaign admins see only their campaigns' entries, without emails; moderators and anon see nothing. Filters cover campaign, category and person. Two new indexes support it.
+
+**App:** `src/modules/users`.
+- **`/admin/users`** (super admin): search, role and status filters, role badges, paging.
+- **`/admin/users/[id]`:**
+  - suspend or reinstate;
+  - make or remove super admin, with a confirmation and guards for the last admin and for self-removal;
+  - campaign staff roles, each linking to that campaign's Staff tab;
+  - participation, linking to the participant record;
+  - recent activity.
+- **Campaign Staff tab:** each member's role and "Can edit voting" switch is now editable inline; each change saves immediately.
+- **`/admin/settings`** (super admin): support email, default time zone and site banner; notification channels shown read-only.
+- **`/admin/audit`** (super admins and campaign admins): a readable activity feed (`describeAudit`), filters, and Older/Newest paging.
+- The sidebar has a new Administration group (Users, Audit log, Settings), shown according to role.
+- **Settings in use:**
+  - the banner appears at the top of public and portal pages;
+  - the support email appears in the footer (the seeded `@example.com` placeholder is hidden);
+  - new campaigns default to the configured time zone.
+  Public reads are cached and refreshed on save (`updateTag`).
+- **Effect of role changes:** roles are read from the database on every request, so a role change applies on the person's next page load.
+
+**Tests:** 209 passing.
+- `tests/db/users-settings.test.ts` (10 tests): directory search, filters and paging; detail; grant and revoke with notifications and the last-admin guard; refusing to promote a suspended account; the staff lifecycle with normalised permissions, audit and notifications; settings validation; settings access rules; the direct-write ban; audit scoping, filters, the cursor and email hiding.
+- `tests/unit/audit.test.ts` (4 tests): audit descriptions and the filter categories.
+- The foundation test now expects a direct settings update to be denied.
+
+**Verified:**
+- typecheck, lint, build and tests pass;
+- on production, anon can't execute any new function and no API role can `UPDATE` `platform_settings`;
+- signed out, the new admin pages redirect to login, and public pages render with a clean log.

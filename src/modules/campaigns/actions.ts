@@ -283,6 +283,29 @@ export async function assignStaff(campaignId: string, input: unknown): Promise<R
   return ok(undefined);
 }
 
+const staffUpdateSchema = z.object({
+  role: z.enum(["campaign_admin", "moderator"]),
+  canEditVoting: z.boolean(),
+});
+
+/** Changes an existing staff member's role or moderator permission (super admin). */
+export async function updateStaff(campaignId: string, userId: string, input: unknown): Promise<Result> {
+  if (!id.safeParse(campaignId).success || !id.safeParse(userId).success) return fail("invalid", "Invalid request.");
+  const parsed = staffUpdateSchema.safeParse(input);
+  if (!parsed.success) return fail("invalid", "Invalid request.");
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.rpc("update_campaign_staff", {
+    p_campaign: campaignId,
+    p_user: userId,
+    p_role: parsed.data.role,
+    p_can_edit_voting: parsed.data.canEditVoting,
+  });
+  if (error) return fromDb(error);
+  refresh(campaignId);
+  revalidatePath(`/admin/users/${userId}`);
+  return ok(undefined);
+}
+
 export async function removeStaff(campaignId: string, userId: string): Promise<Result> {
   if (!id.safeParse(campaignId).success || !id.safeParse(userId).success) return fail("invalid", "Invalid request.");
   const supabase = await getServerSupabase();

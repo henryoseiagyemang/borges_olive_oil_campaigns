@@ -214,9 +214,13 @@ describe("platform settings", () => {
   });
 
   it("regular users cannot change settings", async () => {
-    const changed = await as(db, { role: "authenticated", userId: bob }, async (tx) =>
-      (await tx.query(`update public.platform_settings set value = '"x"' where key = 'support_email'`)).affectedRows,
+    // Writes go only through update_platform_setting (Phase 11), so a direct
+    // update is denied outright rather than matching zero rows.
+    const error = await rejects(
+      as(db, { role: "authenticated", userId: bob }, (tx) =>
+        tx.query(`update public.platform_settings set value = '"x"' where key = 'support_email'`),
+      ),
     );
-    expect(changed).toBe(0);
+    expect(error).toMatch(/permission denied/);
   });
 });

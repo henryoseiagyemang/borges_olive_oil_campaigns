@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { BorgesLogo } from "@/components/brand/logo";
+import { SiteBanner } from "@/components/shared/site-banner";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/authz/session";
@@ -13,6 +14,7 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
   const unread = await countMyUnread();
   return (
     <>
+      <SiteBanner />
       <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <BorgesLogo size={36} />

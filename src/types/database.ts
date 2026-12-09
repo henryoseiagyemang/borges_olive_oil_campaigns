@@ -1417,6 +1417,7 @@ export type Database = {
         }[]
       }
       add_campaign_week: { Args: { p_campaign: string }; Returns: string }
+      admin_get_user: { Args: { p_user: string }; Returns: Json }
       admin_list_participants: {
         Args: {
           p_campaign?: string
@@ -1436,6 +1437,28 @@ export type Database = {
           phone: string
           registered_at: string
           total_count: number
+          user_id: string
+        }[]
+      }
+      admin_list_users: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_role?: string
+          p_search?: string
+          p_status?: Database["public"]["Enums"]["account_status"]
+        }
+        Returns: {
+          account_status: Database["public"]["Enums"]["account_status"]
+          avatar_path: string
+          created_at: string
+          email: string
+          full_name: string
+          is_super_admin: boolean
+          participant_id: string
+          participant_number: string
+          staff_campaigns: number
+          total: number
           user_id: string
         }[]
       }
@@ -1633,6 +1656,32 @@ export type Database = {
         Args: { p_accept_terms: boolean; p_campaign: string }
         Returns: string
       }
+      list_audit_logs: {
+        Args: {
+          p_action?: string
+          p_actor?: string
+          p_before?: string
+          p_before_id?: string
+          p_campaign?: string
+          p_limit?: number
+          p_subject?: string
+        }
+        Returns: {
+          action: string
+          actor_email: string
+          actor_id: string
+          actor_name: string
+          campaign_id: string
+          campaign_title: string
+          created_at: string
+          diff: Json
+          entity_id: string
+          entity_type: string
+          id: string
+          subject_id: string
+          subject_name: string
+        }[]
+      }
       list_campaign_staff: {
         Args: { p_campaign: string }
         Returns: {
@@ -1705,6 +1754,10 @@ export type Database = {
           total_count: number
           week_number: number
         }[]
+      }
+      normalize_staff_permissions: {
+        Args: { p: Json; p_role: Database["public"]["Enums"]["campaign_role"] }
+        Returns: Json
       }
       notify_campaign: {
         Args: {
@@ -1908,6 +1961,13 @@ export type Database = {
         Args: { p_action: string; p_week: string }
         Returns: Database["public"]["Enums"]["week_status"]
       }
+      staff_role_label: {
+        Args: {
+          p_permissions: Json
+          p_role: Database["public"]["Enums"]["campaign_role"]
+        }
+        Returns: string
+      }
       submission_id_from_path: { Args: { p_name: string }; Returns: string }
       submission_is_public: { Args: { p_submission: string }; Returns: boolean }
       submit_submission: { Args: { p_submission: string }; Returns: undefined }
@@ -1932,9 +1992,22 @@ export type Database = {
         Args: { p: Json; p_campaign: string }
         Returns: undefined
       }
+      update_campaign_staff: {
+        Args: {
+          p_campaign: string
+          p_can_edit_voting?: boolean
+          p_role: Database["public"]["Enums"]["campaign_role"]
+          p_user: string
+        }
+        Returns: undefined
+      }
       update_campaign_week: {
         Args: { p: Json; p_week: string }
         Returns: undefined
+      }
+      update_platform_setting: {
+        Args: { p_key: string; p_value: Json }
+        Returns: Json
       }
       update_submission: {
         Args: { p_caption?: string; p_submission: string; p_title: string }
