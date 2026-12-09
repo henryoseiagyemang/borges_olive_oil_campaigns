@@ -12,8 +12,8 @@ Status legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ blocked
 | 5 · Gallery & profiles | ✅ | 2026-12-10. Migration live; needs approved entries to see it with real content |
 | 6 · Voting engine | ✅ | 2026-12-10. Migration live; real Turnstile keys and a live vote still to do |
 | 7 · Leaderboard engine | ✅ | 2026-12-10. Migration live; needs real votes to see rankings |
-| 8 · Media library & exports | ⬜ | next |
-| 9 · Notifications UI | ⬜ | |
+| 8 · Media library & exports | ✅ | 2026-12-10. Migration live; first real export to try |
+| 9 · Notifications UI | ⬜ | next |
 | 10 · Analytics & reports | ⬜ | |
 | 11 · Users & settings | ⬜ | |
 | 12 · Hardening & release | ⬜ | |
@@ -500,3 +500,46 @@ Also adds the index `submissions_public_gallery_idx`.
 - the new routes respond, with protected routes redirecting, and the log is clean.
 
 **Not yet seen with real votes:** needs approved entries and votes on production.
+
+## Phase 8 · Media library & exports (2026-12-10)
+
+**Database:** migration `supabase/migrations/20261210000400_media_exports.sql`, pushed to production.
+- `export_status` enum.
+- `media_exports`: scope check; `parts` jsonb; lease and attempts.
+  - RLS: the requester or a campaign admin can read; no direct writes.
+- RPCs:
+  - `admin_media_library`: SECURITY INVOKER; filters for week, type, statuses and search; returns the total count and bytes;
+  - `request_media_export`: campaign admins only; a week must belong to the campaign; selections of 1–5000 files; one active export per person; refuses empty exports; audited;
+  - `claim_media_export` and `media_export_manifest`: **service role only**.
+- Private **`exports`** bucket: ZIP only, 50 MB, **no user policies**.
+
+**App:** `src/modules/media`.
+- `lib.ts` (unit-tested): `planParts`, `zipPathFor` (unique, safe paths), `safeFilename` (strips directories), `toCsv` (quotes values and neutralises formulas).
+- `server/export-runner.ts`: claim, plan, build parts within a ~200 s budget, upload, record progress; ready, failed and notify handling; self-continuation through `/api/jobs/media-export` (`JOBS_SECRET`); `cleanupExpiredExports`; `findStalledExports`.
+- `server/downloads.ts`: download links issued after a permission check; resume.
+- Admin **Media library** (sidebar):
+  - campaign, week, type, status and search filters, with file count and total size;
+  - thumbnail grid with selection;
+  - preview dialog (photo or video) with "Download original" (5-minute signed URL, safe filename);
+  - "Download selected (ZIP)", "Export this week" and "Export whole campaign" (admins only; moderators can view and download single files).
+- **Export history:** scope, size, number of ZIPs, requested by you or another admin, progress bar (auto-refreshing), Download (staggered multi-part downloads), Resume, and expiry. Opening the page cleans up expired exports and restarts stalled ones.
+
+**Tests:** 180 passing.
+- `tests/db/media-exports.test.ts` (6 tests):
+  - library filters and totals;
+  - other campaigns' staff see nothing;
+  - only campaign admins export;
+  - campaign plan of approved media and one active export per person;
+  - manifest order;
+  - single-runner lease;
+  - selection exports;
+  - visibility and no direct writes or manifest access.
+- `tests/unit/media-export.test.ts` (7 tests).
+
+**Verified:**
+- build, lint and tests pass;
+- on production, anon is denied export rows and the manifest, and the bucket is private, ZIP-only, 50 MB;
+- the job endpoint gives 401 without or with a wrong secret and 202 with the right one;
+- pages redirect when signed out.
+
+**Not yet run end to end with real files** (production has no media yet). Note for Vercel: set `JOBS_SECRET` and `NEXT_PUBLIC_APP_URL` to the deployed URL so continuation requests reach the app.

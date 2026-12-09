@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flag, Heart, LayoutDashboard, ShieldCheck, Users } from "lucide-react";
+import { Flag, Heart, Images, LayoutDashboard, ShieldCheck, Users } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -24,6 +24,7 @@ const nav = [
   { href: "/admin/campaigns", label: "Campaigns", icon: Flag, superAdminOnly: false },
   { href: "/admin/moderation", label: "Moderation", icon: ShieldCheck, superAdminOnly: false },
   { href: "/admin/participants", label: "Participants", icon: Users, superAdminOnly: false },
+  { href: "/admin/media", label: "Media library", icon: Images, superAdminOnly: false },
   { href: "/admin/votes", label: "Votes", icon: Heart, superAdminOnly: false },
 ] as const;
 

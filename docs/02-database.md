@@ -304,7 +304,9 @@ Types: `campaign_published`, `registration_opened`, `week_published`, `submissio
 | media_ids | uuid[] | required when scope = selection (≤ 5000) |
 | status | export_status | default `queued` |
 | file_count / total_bytes | int / bigint | |
-| part_paths | text[] | objects in the `exports` bucket |
+| include_statuses | submission_status[] | default `{approved}` (not used for selections) |
+| parts | jsonb | `[{n, media_ids, bytes, status, path, size}]`; parts are ≤ 45 MB standalone ZIPs |
+| attempts / lease_until | int / timestamptz | runner lease (one worker at a time) |
 | error | text | |
 | started_at / completed_at / expires_at | timestamptz | expires 7 days after completion |
 | created_at, updated_at | | |

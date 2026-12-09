@@ -480,6 +480,95 @@ export type Database = {
           },
         ]
       }
+      media_exports: {
+        Row: {
+          attempts: number
+          campaign_id: string
+          campaign_week_id: string | null
+          completed_at: string | null
+          created_at: string
+          error: string | null
+          expires_at: string | null
+          file_count: number
+          id: string
+          include_statuses: Database["public"]["Enums"]["submission_status"][]
+          lease_until: string | null
+          media_ids: string[] | null
+          parts: NonNullable<Json>
+          requested_by: string
+          scope: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["export_status"]
+          total_bytes: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          campaign_id: string
+          campaign_week_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          expires_at?: string | null
+          file_count?: number
+          id?: string
+          include_statuses?: Database["public"]["Enums"]["submission_status"][]
+          lease_until?: string | null
+          media_ids?: string[] | null
+          parts?: NonNullable<Json>
+          requested_by: string
+          scope: string
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["export_status"]
+          total_bytes?: number
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          campaign_id?: string
+          campaign_week_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          expires_at?: string | null
+          file_count?: number
+          id?: string
+          include_statuses?: Database["public"]["Enums"]["submission_status"][]
+          lease_until?: string | null
+          media_ids?: string[] | null
+          parts?: NonNullable<Json>
+          requested_by?: string
+          scope?: string
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["export_status"]
+          total_bytes?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_exports_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_exports_campaign_week_id_fkey"
+            columns: ["campaign_week_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_weeks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_exports_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       moderation_logs: {
         Row: {
           actor_id: string | null
@@ -1341,6 +1430,39 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_media_library: {
+        Args: {
+          p_campaign: string
+          p_kind?: Database["public"]["Enums"]["media_kind"]
+          p_limit?: number
+          p_offset?: number
+          p_query?: string
+          p_statuses?: Database["public"]["Enums"]["submission_status"][]
+          p_week?: string
+        }
+        Returns: {
+          duration_seconds: number
+          full_name: string
+          height: number
+          kind: Database["public"]["Enums"]["media_kind"]
+          media_id: string
+          mime_type: string
+          original_filename: string
+          participant_id: string
+          participant_number: string
+          size_bytes: number
+          storage_path: string
+          submission_id: string
+          submission_status: Database["public"]["Enums"]["submission_status"]
+          submission_title: string
+          thumbnail_path: string
+          total_bytes: number
+          total_count: number
+          uploaded_at: string
+          week_number: number
+          width: number
+        }[]
+      }
       apply_campaign_schedule: { Args: { p_campaign: string }; Returns: number }
       assign_campaign_staff: {
         Args: {
@@ -1382,6 +1504,36 @@ export type Database = {
           p_voter_user: string
         }
         Returns: Json
+      }
+      claim_media_export: {
+        Args: { p_export: string; p_lease_seconds?: number }
+        Returns: {
+          attempts: number
+          campaign_id: string
+          campaign_week_id: string | null
+          completed_at: string | null
+          created_at: string
+          error: string | null
+          expires_at: string | null
+          file_count: number
+          id: string
+          include_statuses: Database["public"]["Enums"]["submission_status"][]
+          lease_until: string | null
+          media_ids: string[] | null
+          parts: NonNullable<Json>
+          requested_by: string
+          scope: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["export_status"]
+          total_bytes: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "media_exports"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       compute_overall_ranking: {
         Args: { p_campaign: string }
@@ -1490,6 +1642,24 @@ export type Database = {
         Returns: undefined
       }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
+      media_export_manifest: {
+        Args: { p_export: string }
+        Returns: {
+          campaign_slug: string
+          full_name: string
+          media_id: string
+          mime_type: string
+          original_filename: string
+          participant_number: string
+          size_bytes: number
+          storage_path: string
+          submission_status: Database["public"]["Enums"]["submission_status"]
+          submission_title: string
+          theme_title: string
+          uploaded_at: string
+          week_number: number
+        }[]
+      }
       moderation_queue: {
         Args: {
           p_campaign?: string
@@ -1616,6 +1786,16 @@ export type Database = {
       reorder_campaign_weeks: {
         Args: { p_campaign: string; p_ids: string[] }
         Returns: undefined
+      }
+      request_media_export: {
+        Args: {
+          p_campaign: string
+          p_media_ids?: string[]
+          p_scope: string
+          p_statuses?: Database["public"]["Enums"]["submission_status"][]
+          p_week?: string
+        }
+        Returns: string
       }
       reschedule_campaign: {
         Args: { p_campaign: string; p_start: string }
@@ -1764,6 +1944,7 @@ export type Database = {
         | "archived"
         | "cancelled"
       delivery_status: "pending" | "sent" | "failed" | "skipped"
+      export_status: "queued" | "processing" | "ready" | "failed" | "expired"
       media_kind: "image" | "video"
       notification_channel: "in_app" | "email" | "sms"
       participation_status: "active" | "disqualified" | "withdrawn"
@@ -1923,6 +2104,7 @@ export const Constants = {
         "cancelled",
       ],
       delivery_status: ["pending", "sent", "failed", "skipped"],
+      export_status: ["queued", "processing", "ready", "failed", "expired"],
       media_kind: ["image", "video"],
       notification_channel: ["in_app", "email", "sms"],
       participation_status: ["active", "disqualified", "withdrawn"],

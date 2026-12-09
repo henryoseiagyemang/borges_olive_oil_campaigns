@@ -115,15 +115,17 @@ Voting is **anonymous and device-based**: voters don't sign up. It runs in a Nex
 7. **Display (public):** `/media/{id}[?v=thumb]` resolves the file through `public_media_object` as anon (approved, public entries only) and redirects to a 1-hour signed URL, with the redirect cacheable for about 50 minutes. Public pages and caches only ever contain stable `/media/…` links.
 
 ## Exports
-1. The `request_media_export(campaign, scope, week, media_ids)` RPC checks staff rights, inserts a `media_exports` row with status queued, and the trigger calls `net.http_post` to `${APP_URL}/api/jobs/media-export` with `Authorization: Bearer ${JOBS_SECRET}`.
-2. The route handler (Node runtime, `maxDuration` 800 s):
-   - marks the row processing;
-   - pages through the media rows;
-   - for each file, streams a signed-URL download into `archiver` with entry name `{campaign-slug}/week-{NN}-{theme-slug}/{participant_number}-{name}/{original_filename}`;
-   - pipes the archive into a TUS upload to `exports/{id}/part-01.zip`, rolling over to a new part at 2 GB.
-3. It completes the row (`ready`, `part_paths`, `expires_at = now() + 7 days`) and emits a notification to the requester.
-4. Downloads use a 5-minute signed URL. `run_scheduler` expires old exports and deletes their objects.
-5. Stuck jobs (processing for more than 20 minutes) are re-queued, at most 3 times.
+1. `requestExport` → `request_media_export(campaign, scope, week, media_ids, statuses)`. Campaign admins only; one active export per person. It plans the file count and size and inserts a `media_exports` row (`queued`).
+2. The server action then runs `runExportStep` **after responding** (`after()`):
+   - claims the job with a lease (`claim_media_export`);
+   - on the first run, plans **parts of ≤ 45 MB** (`planParts`; the Supabase Free plan caps stored files at 50 MB, and each part is a normal standalone ZIP);
+   - builds pending parts one at a time: downloads the originals, zips them uncompressed (`fflate`, level 0, since media is already compressed) into `campaign/week-NN-theme/BRG-number-name/file`, adds `manifest.csv` to part 1, and uploads to the private `exports` bucket;
+   - records progress in `parts`.
+3. Each step stops after about 200 s. If work remains, it POSTs to `/api/jobs/media-export` (protected by `JOBS_SECRET`, constant-time comparison), which answers 202 and continues in a fresh request.
+4. When finished, the job is marked `ready` with `expires_at` set to 7 days later, and the requester is notified (`export_ready`).
+5. **Recovery:** `after()` is best-effort, so opening Export history resumes any queued or processing job whose lease expired, and admins have a **Resume** button. The same page deletes expired ZIPs and marks them `expired`.
+6. **Downloads:** the caller must be able to see the row (RLS: requester or campaign admin). Then 5-minute signed URLs with `campaign-part-01-of-03.zip` names are issued with the service role; the bucket has no user policies.
+7. **Future upgrade:** move the runner to a durable queue (e.g. Vercel Queues/Workflow) if exports become very large or frequent.
 
 ## Scheduler
 `pg_cron` runs `select public.run_scheduler()` every 5 minutes. Each step is idempotent: it compares the current state with now() and uses `scheduler_events` dedupe keys for side effects.
