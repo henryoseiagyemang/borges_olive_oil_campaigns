@@ -119,6 +119,74 @@ export type Database = {
           },
         ]
       }
+      campaign_participants: {
+        Row: {
+          accepted_terms_at: string
+          campaign_id: string
+          created_at: string
+          disqualified_at: string | null
+          disqualified_by: string | null
+          disqualified_reason: string | null
+          id: string
+          joined_at: string
+          participant_id: string
+          status: Database["public"]["Enums"]["participation_status"]
+          updated_at: string
+          withdrawn_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_terms_at: string
+          campaign_id: string
+          created_at?: string
+          disqualified_at?: string | null
+          disqualified_by?: string | null
+          disqualified_reason?: string | null
+          id?: string
+          joined_at?: string
+          participant_id: string
+          status?: Database["public"]["Enums"]["participation_status"]
+          updated_at?: string
+          withdrawn_at?: string | null
+        }
+        Update: {
+          accepted_terms_at?: string
+          campaign_id?: string
+          created_at?: string
+          disqualified_at?: string | null
+          disqualified_by?: string | null
+          disqualified_reason?: string | null
+          id?: string
+          joined_at?: string
+          participant_id?: string
+          status?: Database["public"]["Enums"]["participation_status"]
+          updated_at?: string
+          withdrawn_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_participants_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_participants_disqualified_by_fkey"
+            columns: ["disqualified_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_participants_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaign_settings: {
         Row: {
           campaign_id: string
@@ -482,6 +550,42 @@ export type Database = {
           },
         ]
       }
+      participants: {
+        Row: {
+          created_at: string
+          id: string
+          participant_number: string
+          registered_at: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          participant_number?: string
+          registered_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          participant_number?: string
+          registered_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_settings: {
         Row: {
           description: string | null
@@ -632,6 +736,28 @@ export type Database = {
     }
     Functions: {
       add_campaign_week: { Args: { p_campaign: string }; Returns: string }
+      admin_list_participants: {
+        Args: {
+          p_campaign?: string
+          p_limit?: number
+          p_offset?: number
+          p_query?: string
+          p_status?: Database["public"]["Enums"]["participation_status"]
+        }
+        Returns: {
+          account_status: Database["public"]["Enums"]["account_status"]
+          avatar_path: string
+          campaigns: Json
+          email: string
+          full_name: string
+          participant_id: string
+          participant_number: string
+          phone: string
+          registered_at: string
+          total_count: number
+          user_id: string
+        }[]
+      }
       apply_campaign_schedule: { Args: { p_campaign: string }; Returns: number }
       assign_campaign_staff: {
         Args: {
@@ -642,6 +768,10 @@ export type Database = {
         }
         Returns: string
       }
+      become_participant: {
+        Args: { p_bio?: string; p_full_name: string; p_phone: string }
+        Returns: string
+      }
       bootstrap_super_admin: { Args: { p_email: string }; Returns: string }
       campaign_is_public: {
         Args: { p_status: Database["public"]["Enums"]["campaign_status"] }
@@ -649,8 +779,16 @@ export type Database = {
       }
       can_edit_voting: { Args: { p_campaign: string }; Returns: boolean }
       create_campaign_with_weeks: { Args: { p: Json }; Returns: string }
+      current_participant_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       delete_campaign: { Args: { p_campaign: string }; Returns: undefined }
       delete_campaign_week: { Args: { p_week: string }; Returns: undefined }
+      disqualify_participant: {
+        Args: { p_campaign_participant: string; p_reason: string }
+        Returns: undefined
+      }
       emit_notification: {
         Args: {
           p_body?: string
@@ -675,8 +813,17 @@ export type Database = {
       is_campaign_admin: { Args: { p_campaign: string }; Returns: boolean }
       is_campaign_staff: { Args: { p_campaign: string }; Returns: boolean }
       is_staff: { Args: { p_user?: string }; Returns: boolean }
+      is_staff_of_participant: {
+        Args: { p_participant: string }
+        Returns: boolean
+      }
+      is_staff_of_user: { Args: { p_user: string }; Returns: boolean }
       is_super_admin: { Args: { p_user?: string }; Returns: boolean }
       is_valid_voting_rules: { Args: { p: Json }; Returns: boolean }
+      join_campaign: {
+        Args: { p_accept_terms: boolean; p_campaign: string }
+        Returns: string
+      }
       list_campaign_staff: {
         Args: { p_campaign: string }
         Returns: {
@@ -703,6 +850,10 @@ export type Database = {
       }
       recompute_campaign_schedule: {
         Args: { p_campaign: string }
+        Returns: undefined
+      }
+      reinstate_participant: {
+        Args: { p_campaign_participant: string }
         Returns: undefined
       }
       remove_campaign_staff: {
@@ -784,6 +935,10 @@ export type Database = {
         Args: { p: Database["public"]["Enums"]["week_status"] }
         Returns: number
       }
+      withdraw_from_campaign: {
+        Args: { p_campaign: string }
+        Returns: undefined
+      }
       write_audit: {
         Args: {
           p_action: string
@@ -811,6 +966,7 @@ export type Database = {
       delivery_status: "pending" | "sent" | "failed" | "skipped"
       media_kind: "image" | "video"
       notification_channel: "in_app" | "email" | "sms"
+      participation_status: "active" | "disqualified" | "withdrawn"
       week_status:
         | "draft"
         | "scheduled"
@@ -961,6 +1117,7 @@ export const Constants = {
       delivery_status: ["pending", "sent", "failed", "skipped"],
       media_kind: ["image", "video"],
       notification_channel: ["in_app", "email", "sms"],
+      participation_status: ["active", "disqualified", "withdrawn"],
       week_status: [
         "draft",
         "scheduled",

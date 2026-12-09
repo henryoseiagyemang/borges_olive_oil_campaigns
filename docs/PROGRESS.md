@@ -7,8 +7,8 @@ Status legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ blocked
 | 0 · Docs & scaffold | ✅ | 2026-12-08 |
 | 1 · Foundation: auth & users core | ✅ | 2026-12-08. Migration live on the production project |
 | 2 · Campaigns & weeks | ✅ | 2026-12-09. Migration live; admin screens need a hands-on check by a super admin |
-| 3 · Participants | ⬜ | next |
-| 4 · Submissions & moderation | ⬜ | |
+| 3 · Participants | ✅ | 2026-12-09. Migration live; portal and admin screens need a signed-in check |
+| 4 · Submissions & moderation | ⬜ | next. Video plan decided: in-browser compression, 90 s default max length |
 | 5 · Gallery & profiles | ⬜ | |
 | 6 · Voting engine | ⬜ | |
 | 7 · Leaderboard engine | ⬜ | |
@@ -218,3 +218,68 @@ Decision: participants and staff sign in **with Google only**, so no SMTP email 
 - Unknown slugs show the not-found page with `noindex`, but the HTTP status is 200, because streamed metadata starts the response early.
 - Notifying *participants* when a week is published or voting opens arrives in Phase 3, which adds the participant audience.
 - Not yet clicked through by a signed-in super admin: create, edit, publish and the image uploads.
+
+## Phase 3 · Participants (2026-12-09)
+
+**Database:** migration `supabase/migrations/20261209000200_participants.sql`, pushed to production.
+- `participation_status` enum.
+- `participants`: one per user, with a unique sequential `BRG-000001` number.
+- `campaign_participants`: terms acceptance time, disqualification reason/by/at, and withdrawal.
+- Helpers: `current_participant_id`, `is_staff_of_participant` and `is_staff_of_user`. They're SECURITY DEFINER so the RLS policies don't recurse.
+- RPCs, all audited:
+  - `become_participant`: phone required, idempotent;
+  - `join_campaign`: requires a participant profile, an active account, accepted terms, a public campaign and an open registration window; idempotent; a withdrawn participant can re-join; a disqualified one can't;
+  - `withdraw_from_campaign`;
+  - `disqualify_participant` and `reinstate_participant`: campaign admin only, reason required, the participant is notified;
+  - `admin_list_participants`: SECURITY INVOKER search by name, email or number, filtered by campaign and status, paginated with a total.
+- Notifications: `notify_campaign` gained a `participants` audience. `apply_campaign_schedule` now tells active participants when a week opens (`week_published`), when voting opens (`voting_opened`) and when the campaign ends. Each is deduplicated.
+- RLS:
+  - participants see only their own records;
+  - campaign staff see the participants, and their profiles, of their own campaigns only;
+  - all writes go through RPCs.
+- Storage: public `avatars` bucket (5 MB, images). Users can write only under `{user_id}/`, and a trigger stops a profile pointing at someone else's file.
+
+**App**
+- `src/modules/participants`: schemas, queries, actions and components:
+  - become-participant form;
+  - join dialog with scrollable terms and an acceptance checkbox;
+  - leave dialog;
+  - avatar uploader;
+  - search filters kept in the URL;
+  - paginated participants table;
+  - disqualify/reinstate with a reason.
+- `src/modules/users/server/actions.ts` → `setAccountStatus`. The RPC enforces super-admin rights and audits the change; then the service-role Auth API **bans or unbans the login**, so suspended users are signed out everywhere.
+- Portal:
+  - the dashboard shows the participant number and this week's theme for each joined campaign;
+  - `/portal/become-participant`;
+  - `/portal/campaigns` (joined campaigns with status, disqualification reason and leave; open campaigns with join; `?join=slug` opens the join dialog straight away);
+  - the profile page has photo upload;
+  - a "Campaigns" nav item.
+- Public: "Take part" on a campaign page now goes to `/portal/campaigns?join=slug`. Signed-out visitors go through Google sign-in first.
+- Admin:
+  - "Participants" in the sidebar → `/admin/participants` (search, campaign and status filters, pagination);
+  - `/admin/participants/[id]` (profile, contact details, account suspend/reinstate for super admins, per-campaign participation with disqualify/reinstate, and a history timeline);
+  - a new **Participants** tab on each campaign.
+- Shared `ReasonDialog` for actions that must record a reason.
+
+**Tests:** 93 passing.
+- `tests/db/participants.test.ts` (14 tests):
+  - numbering and idempotency;
+  - phone required;
+  - own-row visibility;
+  - no direct inserts;
+  - join rules (terms, profile, closed registration, draft campaign, suspended account);
+  - withdraw and re-join;
+  - staff seeing only their own participants and their profiles;
+  - search and filters scoped by RLS;
+  - disqualify permissions and reason, notification, re-join blocked, reinstate;
+  - voting-opened notifications to participants exactly once;
+  - avatar folder isolation and path guard.
+- `tests/unit/participants.test.ts` (4 tests).
+
+**Verified:** typecheck, lint and build pass; on production, anon is denied the new tables and RPCs, and the avatars bucket has the right config; the dev server redirects the new protected routes when signed out, with no log errors.
+
+**Not yet verified with a real session:** become participant → join → leave; admin search, disqualify and suspend. Suspending uses `SUPABASE_SERVICE_ROLE_KEY` from `.env.local`, which must be the real secret key.
+
+## Decision · Video uploads on the Free plan (2026-12-09)
+Supabase Free caps uploads at 50 MB. Decision: **compress videos in the participant's browser** (WebCodecs, e.g. via Mediabunny; MP4/H.264 up to 720p, bitrate sized from duration to land ≤ 45 MB) and add a **per-week maximum video length, default 90 seconds**. Small videos upload untouched. Unsupported browsers fall back to a clear "trim your video" message. The stored file is the compressed version (no full-quality original). Server-side limits are unchanged. Implemented in Phase 4.

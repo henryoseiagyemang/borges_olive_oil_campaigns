@@ -56,7 +56,7 @@ async function CampaignDetail({ params }: { params: PageProps<"/campaigns/[slug]
           </p>
           {registrationOpen && (
             <Button asChild size="lg" className="h-11 px-5 text-base">
-              <Link href={`/register?next=/campaigns/${campaign.slug}`}>
+              <Link href={`/portal/campaigns?join=${campaign.slug}`}>
                 Take part <ArrowRight data-icon="inline-end" />
               </Link>
             </Button>

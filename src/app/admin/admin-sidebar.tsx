@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flag, LayoutDashboard } from "lucide-react";
+import { Flag, LayoutDashboard, Users } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -21,6 +21,7 @@ import { BorgesLogo } from "@/components/brand/logo";
 const nav = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, superAdminOnly: false },
   { href: "/admin/campaigns", label: "Campaigns", icon: Flag, superAdminOnly: false },
+  { href: "/admin/participants", label: "Participants", icon: Users, superAdminOnly: false },
 ] as const;
 
 export function AdminSidebar({ isSuperAdmin }: { isSuperAdmin: boolean }) {

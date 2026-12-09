@@ -86,6 +86,7 @@ IDs are stable and referenced by tests and by `PROGRESS.md`. **M** = must, **S**
 | SUB-2 | Accepted formats: images JPG/JPEG, PNG, WebP; videos MP4, MOV, WebM. The type is validated by extension, MIME type and magic bytes. | M |
 | SUB-3 | Per-week limits on image count, video count and file size apply on both client and server. | M |
 | SUB-4 | Uploads show progress. Videos and files over 6 MB use resumable (TUS) upload. Errors are clear and actionable. | M |
+| SUB-10 | **Videos are compressed in the browser before upload** (WebCodecs; MP4/H.264, up to 720p) to fit the storage limit (target ≤ 45 MB under the 50 MB cap). Videos already under the target upload unchanged. Each week has a **maximum video length, default 90 seconds**, checked before compression. Unsupported browsers or results that are still too large get a clear "trim your video" message. The server still enforces the 50 MB limit. | M |
 | SUB-5 | Files go to private storage. Metadata is recorded: original filename, storage path, type, MIME, size, upload date, participant, campaign and week. | M |
 | SUB-6 | Statuses are Draft, Pending Review, Approved, Rejected, Flagged and Withdrawn. One submission per participant per week; it can hold several media files. | M |
 | SUB-7 | Moderators and admins approve, reject (reason required) or flag. Every transition is logged with its actor. | M |

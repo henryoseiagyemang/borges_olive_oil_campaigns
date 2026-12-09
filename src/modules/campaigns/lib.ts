@@ -31,6 +31,18 @@ export const WEEK_STATUS: Record<WeekStatus, { label: string; tone: Tone }> = {
 export const campaignIsPublic = (status: CampaignStatus) =>
   ["published", "upcoming", "active", "paused", "completed", "archived"].includes(status);
 
+/** Whether a campaign accepts new participants right now (mirrors join_campaign()). */
+export function isRegistrationOpen(
+  c: { status: CampaignStatus; registration_opens_at: string; registration_closes_at: string },
+  at: number = Date.now(),
+) {
+  return (
+    (c.status === "upcoming" || c.status === "active") &&
+    new Date(c.registration_opens_at).getTime() <= at &&
+    new Date(c.registration_closes_at).getTime() > at
+  );
+}
+
 export type CampaignAction = "publish" | "pause" | "resume" | "complete" | "archive" | "cancel";
 
 /** Mirrors set_campaign_status() so the UI only offers valid actions. */

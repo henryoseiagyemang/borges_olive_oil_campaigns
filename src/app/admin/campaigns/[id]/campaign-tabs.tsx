@@ -10,6 +10,7 @@ export function CampaignTabs({ campaignId }: { campaignId: string }) {
   const tabs = [
     { href: base, label: "Overview" },
     { href: `${base}/weeks`, label: "Weeks & themes" },
+    { href: `${base}/participants`, label: "Participants" },
     { href: `${base}/settings`, label: "Settings" },
     { href: `${base}/staff`, label: "Staff" },
   ];

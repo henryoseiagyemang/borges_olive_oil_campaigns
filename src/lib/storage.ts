@@ -10,3 +10,13 @@ export function campaignAssetUrl(path: string | null | undefined): string | null
   const encoded = path.split("/").map(encodeURIComponent).join("/");
   return `${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${CAMPAIGN_ASSETS_BUCKET}/${encoded}`;
 }
+
+export const AVATARS_BUCKET = "avatars";
+export const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
+
+/** Public URL for a profile picture in the public avatars bucket. */
+export function avatarUrl(path: string | null | undefined): string | null {
+  if (!path) return null;
+  const encoded = path.split("/").map(encodeURIComponent).join("/");
+  return `${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${AVATARS_BUCKET}/${encoded}`;
+}

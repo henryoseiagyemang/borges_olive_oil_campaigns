@@ -50,7 +50,7 @@ Sidebar:
 | `/admin` | Overview: KPI cards, votes-by-week chart, submissions over time, top performers, pending moderation |
 | `/admin/campaigns` | Data table (status, dates, participants, submissions, votes); New campaign |
 | `/admin/campaigns/new` | Create wizard: details → schedule & weeks → settings & voting rules → review |
-| `/admin/campaigns/[id]` | Tabs: **Overview** · **Weeks** (list, edit drawer, reorder, preview, publish/open/close) · **Settings** (voting rules, limits) · **Participants** · **Submissions** · **Votes** · **Leaderboard** · **Staff** (super admin) · **Reports** |
+| `/admin/campaigns/[id]` | Tabs (built so far: Overview · Weeks & themes · Participants · Settings · Staff): **Overview** · **Weeks** (list, edit drawer, reorder, preview, publish/open/close) · **Settings** (voting rules, limits) · **Participants** · **Submissions** · **Votes** · **Leaderboard** · **Staff** (super admin) · **Reports** |
 | `/admin/moderation` | Queue across assigned campaigns: filter, keyboard shortcuts (A approve, R reject, F flag, J/K next/prev), reject-with-reason dialog |
 | `/admin/participants` | Search and filter by campaign/status; detail drawer with history, submissions, votes received; suspend/disqualify |
 | `/admin/media` | Media library: filters, grid/list toggle, preview/play, multi-select, download, "Export week" / "Export campaign", export history tab |
