@@ -697,3 +697,41 @@ Plus export ready and account notices (disqualify, reinstate, extensions). The `
 - point the Supabase site URL and Google origins at the live domain;
 - run `E2E_BASE_URL=… npm run e2e` against it;
 - work through the signed-in checklist in DEPLOYMENT.md §7.
+
+## UI elevation & motion (2026-12-13)
+
+This round raises the craft of the whole app and adds a motion layer, keeping the Borges brand. The rules are recorded in [`DESIGN.md`](../DESIGN.md). It follows Emil Kowalski's design-engineering practice for motion; impeccable, the taste skill and ui-ux-pro-max guided the visual pass.
+
+**Foundations:**
+- Motion tokens (strong ease-out, in-out and drawer curves).
+- Per-slot overlay timing with faster exits, and drawers that travel their full width.
+- Press feedback on buttons; hover movement only on fine pointers.
+- Reduced motion that removes movement but keeps short fades.
+- Themed selection, caret and scrollbar; balanced headings.
+- Fixed a theme-toggle hydration mismatch.
+- Eyebrow labels removed across 24 page headers.
+
+**Public pages:**
+- **Home:** the hero gains a live featured campaign (its theme or start countdown, real data only); steps become a numbered sequence; the theme card sets the week's theme large; status chips read on any image.
+- **Campaign page:** the hero gains a registration panel, and a sticky Overview / Gallery / Leaderboard bar (with "Take part") is shared by the three campaign pages.
+- **Podium:** redesigned with medal rings and ordinals.
+- **Sign-in / sign-up:** a split brand layout.
+- **Branded 404 page** (added in Phase 12) is unchanged.
+
+**Moments:**
+- The vote heart pops on a spring, the count rolls, and the label crossfades; the toast is replaced by a live region.
+- Live leaderboard rows glide to their new positions with a one-time highlight.
+- The podium rises once.
+- The notification bell rings and its badge pops.
+- The uploader responds to drag-over and crossfades its stages.
+- Entry thumbnails morph into the entry page (React `ViewTransition`), and the entry viewer swipes on touch.
+- Public routes crossfade with the header anchored.
+- The portal nav highlight slides.
+- A one-time brand celebration plays for submitting, joining and registering.
+
+**Checks:**
+- 217 unit, DB and browser tests and 47 Playwright checks pass (6 new motion checks).
+- Axe AA passes in light and dark. Buttons on yellow use the true Borges red, because the dark theme's red failed contrast with white text.
+- `motion` loads only on the gallery, leaderboard, entry and portal nav.
+
+**Not yet seen with real content:** signed-in screens (portal, admin) and pages with entries and votes. Production has no entries yet.

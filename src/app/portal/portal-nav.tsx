@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion, useReducedMotion } from "motion/react";
 import { Bell, Flag, Images, LayoutDashboard, Trophy, Upload, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,8 +19,9 @@ const items = [
 
 export function PortalNav({ unread }: { unread: number }) {
   const pathname = usePathname();
+  const reduce = useReducedMotion();
   return (
-    <nav aria-label="Portal" className="flex gap-1 overflow-x-auto md:flex-col">
+    <nav aria-label="Portal" className="isolate flex gap-1 overflow-x-auto md:flex-col">
       {items.map(({ href, label, icon: Icon }) => {
         const active = href === "/portal" ? pathname === href : pathname.startsWith(href);
         return (
@@ -28,10 +30,19 @@ export function PortalNav({ unread }: { unread: number }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
-              active ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              "pressable relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap",
+              active ? "text-secondary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
+            {/* One highlight that slides to the active item (state indication, 240ms). */}
+            {active && (
+              <motion.span
+                layoutId="portal-nav-active"
+                aria-hidden
+                className="absolute inset-0 -z-10 rounded-lg bg-secondary"
+                transition={reduce ? { duration: 0 } : { duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+              />
+            )}
             <Icon className="size-4" />
             {label}
             {label === "Notifications" && unread > 0 && (

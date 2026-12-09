@@ -21,8 +21,8 @@ describe("Podium", () => {
     const items = within(screen.getByRole("list", { name: "Top three" })).getAllByRole("listitem");
     expect(items).toHaveLength(3);
     expect(items[1]).toHaveTextContent("Person 1");
-    expect(items[0]).toHaveTextContent("2 place");
-    expect(items[2]).toHaveTextContent("2 place");
+    expect(items[0]).toHaveTextContent("2nd place");
+    expect(items[2]).toHaveTextContent("2nd place");
     expect(screen.queryByText("Person 4")).toBeNull();
   });
   it("omits vote counts when totals are hidden", () => {

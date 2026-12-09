@@ -126,7 +126,7 @@ export default function HomePage() {
               <Button
                 asChild
                 size="lg"
-                className="h-12 rounded-xl bg-brand-red px-6 text-base text-white shadow-[0_10px_24px_-12px_rgb(158_12_36/0.9)] hover:bg-brand-red-deep dark:bg-brand-red dark:text-white dark:hover:bg-brand-red-deep"
+                className="h-12 rounded-xl bg-[#c8102e] px-6 text-base text-white shadow-[0_10px_24px_-12px_rgb(158_12_36/0.9)] hover:bg-brand-red-deep dark:bg-[#c8102e] dark:text-white dark:hover:bg-brand-red-deep"
               >
                 <Link href="/register">
                   Join a campaign <ArrowRight data-icon="inline-end" />

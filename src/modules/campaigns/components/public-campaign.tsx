@@ -339,7 +339,7 @@ export function RegistrationPanel({
             className="text-sm font-semibold tabular"
           />
           {canJoin ? (
-            <Button asChild className="h-10 rounded-xl bg-brand-red px-4 text-white hover:bg-brand-red-deep dark:bg-brand-red dark:text-white dark:hover:bg-brand-red-deep">
+            <Button asChild className="h-10 rounded-xl bg-[#c8102e] px-4 text-white hover:bg-brand-red-deep dark:bg-[#c8102e] dark:text-white dark:hover:bg-brand-red-deep">
               <Link href={`/portal/campaigns?join=${campaign.slug}`}>
                 Take part <ArrowRight data-icon="inline-end" />
               </Link>
