@@ -10,8 +10,8 @@ Status legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ blocked
 | 3 · Participants | ✅ | 2026-12-09. Migration live; portal and admin screens need a signed-in check |
 | 4 · Submissions & moderation | ✅ | 2026-12-10. Migration live; upload and moderation screens need a signed-in check |
 | 5 · Gallery & profiles | ✅ | 2026-12-10. Migration live; needs approved entries to see it with real content |
-| 6 · Voting engine | ⬜ | next |
-| 7 · Leaderboard engine | ⬜ | |
+| 6 · Voting engine | ✅ | 2026-12-10. Migration live; real Turnstile keys and a live vote still to do |
+| 7 · Leaderboard engine | ⬜ | next |
 | 8 · Media library & exports | ⬜ | |
 | 9 · Notifications UI | ⬜ | |
 | 10 · Analytics & reports | ⬜ | |
@@ -394,3 +394,65 @@ Also adds the index `submissions_public_gallery_idx`.
 - unknown entries, profiles and gallery slugs show the not-found page with `noindex` (HTTP 200, the same streaming limitation as Phase 2).
 
 **Not yet seen with real content:** needs at least one approved entry on production.
+
+## Phase 6 · Voting engine (2026-12-10)
+
+**Database:** migration `supabase/migrations/20261210000200_voting.sql`, pushed to production.
+- `votes`: `voter_key` is `u:{user}` or `d:{salted device hash}`; IP, network and user agent stored only as salted hashes; status; strategy `dedupe_key` under a **partial unique index** (valid votes only); suspicious flags; invalidation reason/by/at.
+- `vote_audit_logs`: append-only; **every attempt, accepted or rejected, with a reason code**.
+- `rate_limit_hits`: fixed windows, pruned after 2 days.
+- `participant_week_tallies`: maintained **only** by the `apply_vote_tally` trigger (+1 on cast, ±1 on invalidate/restore). No API role can write it. Readable publicly only when the campaign shows totals; staff can always read it. Added to the Realtime publication for Phase 7. `reconcile_tallies()` rebuilds it from votes and audits any drift.
+- `cast_vote(voter_key, voter_user, submission, ip_hash, net_hash, ua_hash)`: **service role only**, one transaction, returns a code instead of raising (so rejections are audited). Checks in order:
+  1. entry is public;
+  2. campaign is active;
+  3. inside the voting window;
+  4. device key is well-formed;
+  5. signed-in voter isn't suspended; no self-votes; participants may vote only if the setting allows;
+  6. rate limits per device per minute, per IP and per network per hour;
+  7. advisory lock per voter-week;
+  8. IP cap per participant per week;
+  9. strategy (`per_participant_per_week`, `once_per_week`, `multiple` with daily cap);
+  10. insert; a unique violation returns `duplicate`.
+  On success it sets `rules_locked_at` and returns the new total if totals are public.
+- `voter_state`: which entries a device or account has voted for, plus public totals.
+- `invalidate_votes(ids[], reason)`: campaign admin, reason required, up to 1000 at a time, audited. `restore_vote` refuses if the voter has since cast another valid vote.
+- `detect_suspicious_votes()` flags (never invalidates) `ip_burst`, `many_devices_one_network`, `participant_burst` and `repeat_fingerprint`. It runs from `run_scheduler()` every 5 minutes, which also prunes rate-limit windows.
+- `campaign_vote_stats`: staff only. Valid, invalidated, flagged, unique voters, and rejections in the last 24 hours and by reason over 7 days.
+
+**App**
+- `POST /api/votes`:
+  1. Zod-validates the body;
+  2. **verifies Turnstile** server-side (with real keys it also requires the `vote` action and our hostname);
+  3. reads or issues the **signed httpOnly `bv_device` cookie** (HMAC; tampered cookies are replaced);
+  4. uses the account instead when signed in;
+  5. hashes IP, /24 or /48 network and UA with `VOTE_HASH_SALT`;
+  6. calls `cast_vote` with the service role.
+  It returns friendly messages: 409 for rule rejections, 429 for rate limits, 403 for a failed captcha.
+- `GET /api/votes/state?ids=` returns this browser's or account's votes and the public totals.
+- `src/modules/voting`: `identity.ts` (pure, unit-tested), the Turnstile verifier, `VotingProvider` (one invisible Turnstile widget per page; tokens executed per vote and reset), and `VoteButton` (Vote → Voted, with the total when public). Buttons are disabled outside the voting window.
+- Vote buttons are on gallery cards, in the lightbox and on entry pages.
+- Admin **Votes** page (sidebar):
+  - per-campaign stats cards;
+  - blocked attempts by reason;
+  - All / Flagged / Invalidated filters;
+  - a table with hashed voter, IP and network prefixes, and flags;
+  - bulk invalidation with a reason, and per-vote restore.
+- Env: `TURNSTILE_SECRET_KEY`, `VOTE_HASH_SALT`, `VOTE_DEVICE_SECRET`. Local values were generated into `.env.local`; Vercel needs them too.
+
+**Tests:** 156 passing.
+- `tests/db/voting.test.ts` (18 tests):
+  - tally and rules lock;
+  - each strategy, the daily cap and hidden totals;
+  - self-vote, participants-can't-vote and suspended voter;
+  - malformed key, IP cap and rate limits;
+  - flagged, disqualified and paused targets;
+  - audit of accepted and rejected attempts;
+  - API roles can't cast votes or write votes or tallies;
+  - staff-only visibility;
+  - invalidate/restore permissions, the restore conflict and zero reconcile drift;
+  - network flagging and stats access.
+- `tests/unit/voting-identity.test.ts` (11 tests).
+
+**Verified end to end** on the dev server against production: a bad body gives `bad_request`; Turnstile is verified with Cloudflare; the device cookie is set httpOnly; `cast_vote` runs with the service role (`submission_not_eligible`, since no entries are approved yet); `/api/votes/state` reads the cookie back.
+
+**To do before launch:** real Turnstile keys (the test secret accepts any token). Add the three voting secrets to Vercel. Cast a real vote once an entry is approved.

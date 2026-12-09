@@ -602,6 +602,53 @@ export type Database = {
           },
         ]
       }
+      participant_week_tallies: {
+        Row: {
+          campaign_id: string
+          campaign_participant_id: string
+          campaign_week_id: string
+          updated_at: string
+          valid_votes: number
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          campaign_participant_id: string
+          campaign_week_id: string
+          updated_at?: string
+          valid_votes?: number
+        }
+        Update: {
+          campaign_id?: string
+          campaign_participant_id?: string
+          campaign_week_id?: string
+          updated_at?: string
+          valid_votes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "participant_week_tallies_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "participant_week_tallies_campaign_participant_id_fkey"
+            columns: ["campaign_participant_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "participant_week_tallies_campaign_week_id_fkey"
+            columns: ["campaign_week_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_weeks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       participants: {
         Row: {
           created_at: string
@@ -723,6 +770,25 @@ export type Database = {
           suspended_at?: string | null
           suspended_reason?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      rate_limit_hits: {
+        Row: {
+          bucket_key: string
+          hits: number
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket_key: string
+          hits?: number
+          window_start: string
+        }
+        Update: {
+          bucket_key?: string
+          hits?: number
+          window_start?: string
         }
         Relationships: []
       }
@@ -1015,6 +1081,185 @@ export type Database = {
           },
         ]
       }
+      vote_audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          campaign_id: string | null
+          created_at: string
+          id: string
+          ip_hash: string | null
+          metadata: NonNullable<Json>
+          reason_code: string
+          submission_id: string | null
+          vote_id: string | null
+          voter_key: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          campaign_id?: string | null
+          created_at?: string
+          id?: string
+          ip_hash?: string | null
+          metadata?: NonNullable<Json>
+          reason_code: string
+          submission_id?: string | null
+          vote_id?: string | null
+          voter_key?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          campaign_id?: string | null
+          created_at?: string
+          id?: string
+          ip_hash?: string | null
+          metadata?: NonNullable<Json>
+          reason_code?: string
+          submission_id?: string | null
+          vote_id?: string | null
+          voter_key?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vote_audit_logs_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vote_audit_logs_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vote_audit_logs_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vote_audit_logs_vote_id_fkey"
+            columns: ["vote_id"]
+            isOneToOne: false
+            referencedRelation: "votes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      votes: {
+        Row: {
+          campaign_id: string
+          campaign_participant_id: string
+          campaign_week_id: string
+          created_at: string
+          dedupe_key: string
+          id: string
+          invalidated_at: string | null
+          invalidated_by: string | null
+          invalidated_reason: string | null
+          ip_hash: string | null
+          ip_net_hash: string | null
+          status: Database["public"]["Enums"]["vote_status"]
+          submission_id: string
+          suspicious_flags: string[]
+          updated_at: string
+          user_agent_hash: string | null
+          voter_key: string
+          voter_user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          campaign_participant_id: string
+          campaign_week_id: string
+          created_at?: string
+          dedupe_key: string
+          id?: string
+          invalidated_at?: string | null
+          invalidated_by?: string | null
+          invalidated_reason?: string | null
+          ip_hash?: string | null
+          ip_net_hash?: string | null
+          status?: Database["public"]["Enums"]["vote_status"]
+          submission_id: string
+          suspicious_flags?: string[]
+          updated_at?: string
+          user_agent_hash?: string | null
+          voter_key: string
+          voter_user_id?: string | null
+        }
+        Update: {
+          campaign_id?: string
+          campaign_participant_id?: string
+          campaign_week_id?: string
+          created_at?: string
+          dedupe_key?: string
+          id?: string
+          invalidated_at?: string | null
+          invalidated_by?: string | null
+          invalidated_reason?: string | null
+          ip_hash?: string | null
+          ip_net_hash?: string | null
+          status?: Database["public"]["Enums"]["vote_status"]
+          submission_id?: string
+          suspicious_flags?: string[]
+          updated_at?: string
+          user_agent_hash?: string | null
+          voter_key?: string
+          voter_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_campaign_participant_id_fkey"
+            columns: ["campaign_participant_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_campaign_week_id_fkey"
+            columns: ["campaign_week_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_weeks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_invalidated_by_fkey"
+            columns: ["invalidated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_voter_user_id_fkey"
+            columns: ["voter_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1062,6 +1307,7 @@ export type Database = {
         Args: { p_status: Database["public"]["Enums"]["campaign_status"] }
         Returns: boolean
       }
+      campaign_vote_stats: { Args: { p_campaign: string }; Returns: Json }
       can_edit_voting: { Args: { p_campaign: string }; Returns: boolean }
       can_read_submission_object: { Args: { p_name: string }; Returns: boolean }
       can_submit_for_week: {
@@ -1071,6 +1317,17 @@ export type Database = {
       can_upload_submission_object: {
         Args: { p_name: string }
         Returns: boolean
+      }
+      cast_vote: {
+        Args: {
+          p_ip_hash: string
+          p_ip_net_hash: string
+          p_submission: string
+          p_ua_hash: string
+          p_voter_key: string
+          p_voter_user: string
+        }
+        Returns: Json
       }
       create_campaign_with_weeks: { Args: { p: Json }; Returns: string }
       create_submission: {
@@ -1083,6 +1340,7 @@ export type Database = {
       }
       delete_campaign: { Args: { p_campaign: string }; Returns: undefined }
       delete_campaign_week: { Args: { p_week: string }; Returns: undefined }
+      detect_suspicious_votes: { Args: { p_since?: string }; Returns: number }
       disqualify_participant: {
         Args: { p_campaign_participant: string; p_reason: string }
         Returns: undefined
@@ -1115,6 +1373,14 @@ export type Database = {
           p_user?: string
         }
         Returns: boolean
+      }
+      hit_rate_limit: {
+        Args: { p_bucket: string; p_limit: number; p_window: string }
+        Returns: boolean
+      }
+      invalidate_votes: {
+        Args: { p_reason: string; p_votes: string[] }
+        Returns: number
       }
       is_active_user: { Args: { p_user?: string }; Returns: boolean }
       is_campaign_admin: { Args: { p_campaign: string }; Returns: boolean }
@@ -1234,6 +1500,7 @@ export type Database = {
         Args: { p_campaign: string }
         Returns: undefined
       }
+      reconcile_tallies: { Args: { p_campaign?: string }; Returns: number }
       register_submission_media: {
         Args: {
           p_duration_seconds?: number
@@ -1265,6 +1532,7 @@ export type Database = {
         Args: { p_campaign: string; p_start: string }
         Returns: undefined
       }
+      restore_vote: { Args: { p_vote: string }; Returns: undefined }
       revoke_super_admin: { Args: { p_user: string }; Returns: undefined }
       run_scheduler: { Args: Record<PropertyKey, never>; Returns: number }
       set_account_status: {
@@ -1310,6 +1578,14 @@ export type Database = {
       update_submission: {
         Args: { p_caption?: string; p_submission: string; p_title: string }
         Returns: undefined
+      }
+      voter_state: {
+        Args: { p_submissions: string[]; p_voter_keys: string[] }
+        Returns: {
+          submission_id: string
+          voted: boolean
+          votes: number
+        }[]
       }
       week_campaign_admin_check: {
         Args: { p_week: string }
@@ -1391,6 +1667,7 @@ export type Database = {
         | "rejected"
         | "flagged"
         | "withdrawn"
+      vote_status: "valid" | "invalidated"
       week_status:
         | "draft"
         | "scheduled"
@@ -1550,6 +1827,7 @@ export const Constants = {
         "flagged",
         "withdrawn",
       ],
+      vote_status: ["valid", "invalidated"],
       week_status: [
         "draft",
         "scheduled",

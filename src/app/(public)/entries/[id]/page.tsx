@@ -10,6 +10,8 @@ import { ParticipantAvatar } from "@/modules/participants/components/participant
 import { EntryViewer } from "@/modules/gallery/components/entry-viewer";
 import { mediaUrl } from "@/modules/gallery/lib";
 import { getPublicEntry } from "@/modules/gallery/server/public";
+import { VoteButton } from "@/modules/voting/components/vote-button";
+import { VotingProvider } from "@/modules/voting/components/voting-provider";
 
 export async function generateMetadata({ params }: PageProps<"/entries/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -50,6 +52,14 @@ async function Entry({ params }: { params: PageProps<"/entries/[id]">["params"] 
               Shared {formatInZone(entry.approved_at, entry.campaign.timezone)}
             </p>
           </div>
+          <VotingProvider submissionIds={[entry.id]}>
+            <VoteButton
+              submissionId={entry.id}
+              votingOpen={entry.campaign.status === "active" && entry.week.status === "voting"}
+              size="lg"
+              className="h-11 w-full text-base"
+            />
+          </VotingProvider>
           <Link
             href={`/p/${entry.participant.participant_number}`}
             className="flex items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50"

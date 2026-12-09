@@ -10,6 +10,7 @@ import { GalleryFilters } from "@/modules/gallery/components/gallery-filters";
 import { GalleryGrid } from "@/modules/gallery/components/gallery-grid";
 import { galleryFiltersSchema } from "@/modules/gallery/lib";
 import { getGalleryPage } from "@/modules/gallery/server/public";
+import { VotingProvider } from "@/modules/voting/components/voting-provider";
 
 export async function generateMetadata({ params }: PageProps<"/campaigns/[slug]/gallery">): Promise<Metadata> {
   const { slug } = await params;
@@ -42,13 +43,18 @@ async function Gallery({
       </Link>
       <PageHeader eyebrow={campaign.title} title="Gallery" description="Every approved entry, newest first." />
       <GalleryFilters weeks={weeks} />
-      <GalleryGrid
-        key={JSON.stringify(filters)}
-        campaignId={campaign.id}
-        filters={filters}
-        initialItems={items}
-        initialCursor={nextCursor}
-      />
+      <VotingProvider submissionIds={items.map((i) => i.submission_id)}>
+        <GalleryGrid
+          key={JSON.stringify(filters)}
+          campaignId={campaign.id}
+          filters={filters}
+          initialItems={items}
+          initialCursor={nextCursor}
+          votingWeekIds={
+            campaign.status === "active" ? campaign.campaign_weeks.filter((w) => w.status === "voting").map((w) => w.id) : []
+          }
+        />
+      </VotingProvider>
     </div>
   );
 }

@@ -116,7 +116,7 @@ Voting (Phase 6) runs in the Next.js app, so its secrets live in `.env.local` / 
 ## Environment summary
 | Where | Values |
 |---|---|
-| `.env.local` (Next.js, git-ignored) | URL, publishable key, secret key, Turnstile site key, app URL, `JOBS_SECRET` |
+| `.env.local` (Next.js, git-ignored) | URL, publishable key, secret key, Turnstile site key, app URL, `JOBS_SECRET`, `TURNSTILE_SECRET_KEY`, `VOTE_HASH_SALT`, `VOTE_DEVICE_SECRET` |
 | `supabase/.env` (CLI, git-ignored) | site URL, redirect URL, Google client ID and secret, used by `config push` |
 | Vercel / `.env.local` (Phase 6) | `TURNSTILE_SECRET_KEY`, `VOTE_HASH_SALT`, `VOTE_DEVICE_SECRET` |
 | Vercel project env (Production) | same keys as `.env.local` (same project), with `NEXT_PUBLIC_APP_URL` = live URL and a fresh `JOBS_SECRET` |
