@@ -10,8 +10,8 @@
    │  /api/reports/*  /api/jobs/media-export (service role, server-only)     │  │ pg_cron: run_scheduler()
    │                                                                         │  │ pg_net → /api/jobs/media-export
    └─ supabase.functions.invoke ──▶ Supabase Edge Functions (Deno)  ─────────┘  │
-   /api/votes (Turnstile + device cookie) ─▶ cast_vote() via service role       finalize-media → Supabase Storage (private buckets)
- Cloudflare Turnstile ◀── siteverify (Edge Function / Supabase Auth)
+   /api/votes (Turnstile + device cookie) ─▶ cast_vote()     finalizeMedia (magic bytes) ─▶ register_submission_media()
+ Cloudflare Turnstile ◀── siteverify (/api/votes)            Browser ── TUS upload ──▶ Supabase Storage (private buckets)
 ```
 
 ## Codebase layout
@@ -61,7 +61,7 @@ supabase/
 | Server Component read | pages, lists, detail | `createServerClient` (user cookies, RLS applies) |
 | Server Action mutation | forms, admin CRUD, moderation | user client; calls RPCs where invariants live |
 | Route handler | file streams (reports), job webhooks | user client for authz, admin client for storage |
-| Edge Function | voting, upload finalisation | verifies JWT itself; uses service role for the RPC |
+| Server-only service calls | upload finalisation, account bans, exports | session verified first; service role used only inside `server/` modules |
 | Browser client | TUS upload, realtime leaderboard, notifications badge | anon key + session (RLS) |
 
 **Loading boundaries:** Cache Components and instant navigation require every route segment that reads request data (cookies, Supabase) to have its own `loading.tsx` (or an explicit `<Suspense>`). A parent's boundary doesn't cover navigations between its children. Every new page gets a `loading.tsx` using `PageSkeleton` or a layout-specific skeleton. Clock reads stay behind `getServerSupabase()`, which calls `await connection()`.
@@ -106,15 +106,12 @@ Voting is **anonymous and device-based**: voters don't sign up. It runs in a Nex
 - `reconcile_tallies()` runs nightly and on demand. It recomputes from `votes` and logs any drift to `audit_logs`.
 
 ## Media pipeline
-1. **Create:** the wizard calls the `createDraftSubmission` action, which inserts a `submissions` row (status draft; RLS + trigger check the window).
-2. **Upload:** the browser uploads with TUS to `submissions/{campaign}/{week}/{cp}/{submission}/{uuid}.{ext}` (6 MB chunks, resumable, progress events). Storage RLS checks ownership and the window. A WebP thumbnail (images) or poster frame (videos) is produced client-side and uploaded to `…/thumbs/`.
-3. **Finalize:** `finalize-media` (Edge Function, user JWT):
-   - downloads the first 64 bytes (range request) and checks the magic bytes against the declared MIME;
-   - reads the object size and compares it with the week limit;
-   - counts existing media against `max_images` and `max_videos`;
-   - inserts `submission_media` with the service role, or deletes the object and returns an error.
-4. **Submit:** `transition_submission(id, 'pending_review')`.
-5. **Display:** the server creates signed URLs in batches (`createSignedUrls`, 1 h), memoised per request. Raw object paths are never sent to the client; the client receives URLs only.
+1. **Start:** `startEntry` → `create_submission` makes a draft. RLS and the RPC check participation, the submission window or an extension, and the account.
+2. **Prepare (browser):** photos are downscaled and re-encoded if they're over the week's size limit, and get a WebP thumbnail. Videos are checked against `max_video_seconds` (default 90). Videos over 45 MB are compressed with WebCodecs (Mediabunny) to H.264 MP4 at up to 720p (VP9/WebM fallback), constant bitrate, with one 480p retry if needed. A poster frame becomes the thumbnail.
+3. **Upload:** TUS resumable upload (6 MB chunks) to `submissions/{campaign}/{week}/{cp}/{submission}/{uuid}.{ext}` and `…/thumbs/`. Storage RLS (`can_upload_submission_object`) allows only the owner's own editable entry while the window is open.
+4. **Finalize (server action):** the first 64 bytes of each object are fetched through a 60-second signed URL and checked with `sniffMime`; mismatches are deleted. Then `register_submission_media` (service role) verifies the path, that the object exists with its stored size and type, and the week's limits.
+5. **Submit:** `submit_submission` → `pending_review` (needs at least one file). Staff moderate with `transition_submission`.
+6. **Display:** `signMedia` signs paths for 1 hour with the *viewer's* session, so storage RLS decides (owner, staff, or approved/public). Raw paths are never sent to the client.
 
 ## Exports
 1. The `request_media_export(campaign, scope, week, media_ids)` RPC checks staff rights, inserts a `media_exports` row with status queued, and the trigger calls `net.http_post` to `${APP_URL}/api/jobs/media-export` with `Authorization: Bearer ${JOBS_SECRET}`.
@@ -155,6 +152,6 @@ Voting is **anonymous and device-based**: voters don't sign up. It runs in a Nex
 |---|---|---|
 | Database | Vitest + PGlite (`npm run test:db`): applies the real `supabase/migrations` to in-process Postgres with a Supabase auth/roles stub; no Docker needed | RLS per role and table, state machines, `cast_vote` matrix, tallies, tie policy, scheduler idempotency |
 | Database (integration) | The same migrations pushed to the hosted dev project (`npm run db:push`), plus Supabase advisors | Real Auth, Storage, pg_cron and Realtime behaviour |
-| Edge Functions | Deno test | Turnstile failure paths, magic-byte detection |
+| Browser | Vitest browser mode (Playwright Chromium) | Video compression with real WebCodecs |
 | Unit/component | Vitest + Testing Library | Zod schemas, date-window helpers, formatting, key components |
 | End-to-end | Playwright on the local Supabase stack | the critical journeys in the roadmap's verification section |

@@ -9,14 +9,15 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { requireStaff } from "@/lib/authz/session";
 import { UserMenu } from "@/modules/auth";
 import { countMyUnread } from "@/modules/notifications/server/queries";
+import { countPendingReviews } from "@/modules/submissions/server/queries";
 import { AdminSidebar } from "./admin-sidebar";
 
 async function AdminShell({ children }: { children: React.ReactNode }) {
   const user = await requireStaff();
-  const unread = await countMyUnread();
+  const [unread, pendingReviews] = await Promise.all([countMyUnread(), countPendingReviews()]);
   return (
     <SidebarProvider>
-      <AdminSidebar isSuperAdmin={user.isSuperAdmin} />
+      <AdminSidebar isSuperAdmin={user.isSuperAdmin} pendingReviews={pendingReviews} />
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md">
           <SidebarTrigger />

@@ -54,6 +54,7 @@ export function WeekEditor({
       maxImages: week.max_images,
       maxVideos: week.max_videos,
       maxFileSizeMb: week.max_file_size_mb,
+      maxVideoSeconds: week.max_video_seconds,
     },
   });
 
@@ -115,10 +116,27 @@ export function WeekEditor({
               { value: "video", label: "Videos" },
             ]}
           />
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <TextField form={form} name="maxImages" label="Max photos" type="number" min={0} max={50} />
             <TextField form={form} name="maxVideos" label="Max videos" type="number" min={0} max={20} />
-            <TextField form={form} name="maxFileSizeMb" label="Max file size (MB)" type="number" min={1} max={2048} />
+            <TextField
+              form={form}
+              name="maxFileSizeMb"
+              label="Max file size (MB)"
+              type="number"
+              min={1}
+              max={50}
+              description="50 MB is the storage limit; large videos are shrunk on the participant's device."
+            />
+            <TextField
+              form={form}
+              name="maxVideoSeconds"
+              label="Max video length (seconds)"
+              type="number"
+              min={5}
+              max={600}
+              description="Default 90 seconds keeps compressed videos sharp."
+            />
           </div>
         </FieldGroup>
       </FieldSet>

@@ -49,6 +49,7 @@ const week = {
   maxImages: 5,
   maxVideos: 1,
   maxFileSizeMb: 50,
+  maxVideoSeconds: 90,
 };
 
 describe("weekFormSchema", () => {

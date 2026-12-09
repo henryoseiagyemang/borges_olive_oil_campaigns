@@ -8,8 +8,8 @@ Status legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ blocked
 | 1 · Foundation: auth & users core | ✅ | 2026-12-08. Migration live on the production project |
 | 2 · Campaigns & weeks | ✅ | 2026-12-09. Migration live; admin screens need a hands-on check by a super admin |
 | 3 · Participants | ✅ | 2026-12-09. Migration live; portal and admin screens need a signed-in check |
-| 4 · Submissions & moderation | ⬜ | next. Video plan decided: in-browser compression, 90 s default max length |
-| 5 · Gallery & profiles | ⬜ | |
+| 4 · Submissions & moderation | ✅ | 2026-12-10. Migration live; upload and moderation screens need a signed-in check |
+| 5 · Gallery & profiles | ⬜ | next |
 | 6 · Voting engine | ⬜ | |
 | 7 · Leaderboard engine | ⬜ | |
 | 8 · Media library & exports | ⬜ | |
@@ -283,3 +283,71 @@ Decision: participants and staff sign in **with Google only**, so no SMTP email 
 
 ## Decision · Video uploads on the Free plan (2026-12-09)
 Supabase Free caps uploads at 50 MB. Decision: **compress videos in the participant's browser** (WebCodecs, e.g. via Mediabunny; MP4/H.264 up to 720p, bitrate sized from duration to land ≤ 45 MB) and add a **per-week maximum video length, default 90 seconds**. Small videos upload untouched. Unsupported browsers fall back to a clear "trim your video" message. The stored file is the compressed version (no full-quality original). Server-side limits are unchanged. Implemented in Phase 4.
+
+## Phase 4 · Submissions & moderation (2026-12-10)
+
+**Database:** migration `supabase/migrations/20261209000300_submissions.sql`, pushed to production.
+- `submission_status` enum.
+- Tables:
+  - `submissions`: one per participation per week (unique while not deleted), rejection reason required;
+  - `submission_media`: type and MIME checks, denormalised IDs for the media library;
+  - `moderation_logs`: append-only;
+  - `submission_exceptions`: late-submission extensions.
+- `campaign_weeks.max_video_seconds` (default **90**) and `campaign_settings.default_max_video_seconds`.
+- Rule helpers: `can_submit_for_week` (window or unexpired extension, active participation and account, running campaign), `owns_submission`, `submission_is_public` (approved, participant not disqualified, campaign public), `can_upload_submission_object` and `can_read_submission_object` (storage paths `{campaign}/{week}/{cp}/{submission}/…`).
+- RPCs:
+  - `create_submission`: idempotent; resumes drafts and rejected or withdrawn entries;
+  - `update_submission`, `remove_submission_media`;
+  - `register_submission_media` (**service role only**): checks owner, path prefix, that the object exists with its *stored* size and type, allowed media, file size, count limits and video length;
+  - `submit_submission`: needs at least one file; notifies the participant;
+  - `withdraw_submission`: not once approved;
+  - `transition_submission`: staff state machine pending→approved/rejected/flagged, approved→flagged, flagged→approved/rejected; reason required for reject and flag; notifies on approve and reject; logged;
+  - `grant_submission_exception`: campaign admin; notifies the participant;
+  - `moderation_queue`: SECURITY INVOKER, oldest first, with media.
+- `update_campaign_week` was redefined to accept `max_video_seconds`.
+- RLS:
+  - owners and campaign staff see entries;
+  - the public sees only `approved` entries of active participants in public campaigns (flagging or disqualifying hides them immediately);
+  - no direct writes.
+- Storage: **private `submissions` bucket** (50 MB, the image and video types). Owners can upload or delete only inside their own editable entry while the window is open. Reads: owner, staff, or anyone for approved entries (for signed URLs).
+
+**Media pipeline (browser → storage → server check)**
+- `src/lib/media/video.ts` uses Mediabunny (WebCodecs) to check the duration against the week's limit and pass videos of 45 MB or less untouched. Otherwise it re-encodes to **H.264 MP4 at up to 720p** (VP9/WebM fallback when H.264 isn't available) at a **constant** bitrate sized from the duration. If the result overshoots, it retries once at 480p with a bitrate scaled to the overshoot. Every failure gives a clear message.
+- `src/lib/media/images.ts`: WebP thumbnails (JPEG fallback), downscaling of photos over the size limit, and video poster frames.
+- `src/lib/media/upload.ts`: resumable TUS uploads (6 MB chunks) straight to Supabase Storage with the user's token.
+- `finalizeMedia` server action: reads the first 64 bytes (`sniffMime` magic numbers) of the uploaded file and thumbnail and deletes them if they don't match, then calls `register_submission_media` with the service role. *This differs from the plan, which had an Edge Function `finalize-media`:* a server action gives the same guarantees with no Deno deployment.
+
+**App**
+- Portal:
+  - **Submit** (open weeks per joined campaign, countdown, media rules, start or continue an entry);
+  - **My entries** (covers, status, feedback);
+  - the entry page (theme instructions; drag-and-drop uploader with per-file prepare, compress, upload and check progress; media grid with remove; details form; submit or resubmit and withdraw; feedback; history).
+- Admin:
+  - **Moderation** (status tabs To review / Flagged / Approved / Changes requested, campaign filter, oldest-first cards with photos and videos, approve, request changes with a reason, flag with a reason);
+  - a pending-review count badge in the sidebar;
+  - **Extend deadline** on the participant page;
+  - **Max video length** in the week editor.
+
+**Tests:** 121 passing.
+- `tests/db/submissions.test.ts` (16 tests):
+  - drafts and idempotency;
+  - non-participant and closed-week rejection;
+  - no direct writes;
+  - storage folder isolation;
+  - server-only registration;
+  - a missing object is rejected;
+  - size, count and 90-second limits;
+  - file visibility (owner, staff, not others or anon);
+  - submit needs media and notifies;
+  - moderation permissions and reasons;
+  - the queue is scoped to staff;
+  - reject → fix → resubmit → approve makes it public, with the full log;
+  - invalid transitions blocked;
+  - flag and disqualify hide entries;
+  - late-submission extensions.
+- **New `browser` test project:** Vitest browser mode in real headless Chromium. `tests/browser/video.test.ts` compresses a heavy 1080p clip (11.9 MB → 0.99 MB H.264 720p, inside its budget), passes small videos through, rejects over-length and non-video files.
+- `tests/unit/sniff.test.ts` covers magic-number detection.
+
+**Verified:** typecheck, lint and build pass; on production, the bucket is private at 50 MB, anon sees no unapproved entries, and the media registration RPC is hidden from API roles; new protected routes redirect when signed out, with a clean log.
+
+**Not yet verified with a real session:** uploading from a phone (especially iPhone Safari WebCodecs), moderation actions, extensions.

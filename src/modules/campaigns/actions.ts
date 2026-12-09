@@ -207,6 +207,7 @@ export async function updateWeek(campaignId: string, weekId: string, input: unkn
       max_images: v.maxImages,
       max_videos: v.maxVideos,
       max_file_size_mb: v.maxFileSizeMb,
+      max_video_seconds: v.maxVideoSeconds,
     },
   });
   if (error) return fromDb(error);

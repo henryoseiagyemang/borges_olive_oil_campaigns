@@ -35,7 +35,7 @@ No SMTP email provider is needed: participants and staff use Google sign-in, and
 | `npm run dev` / `build` / `start` | Next.js |
 | `npm run typecheck` | Route type generation + `tsc` |
 | `npm run lint` | ESLint (includes the service-role import guard) |
-| `npm test` | Unit tests + database tests |
+| `npm test` | Unit, database (PGlite) and browser (headless Chromium) tests. First run: `npx playwright install chromium` |
 | `npm run test:db` | Applies every migration to in-process Postgres (PGlite) and runs RLS/RPC tests. No Docker needed |
 | `npm run e2e` | Playwright end-to-end tests |
 | `npm run db:link` / `db:status` / `db:push` | Link the hosted project, list remote migrations, apply new migrations |

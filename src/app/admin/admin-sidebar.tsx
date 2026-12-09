@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flag, LayoutDashboard, Users } from "lucide-react";
+import { Flag, LayoutDashboard, ShieldCheck, Users } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -11,6 +11,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -21,10 +22,11 @@ import { BorgesLogo } from "@/components/brand/logo";
 const nav = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, superAdminOnly: false },
   { href: "/admin/campaigns", label: "Campaigns", icon: Flag, superAdminOnly: false },
+  { href: "/admin/moderation", label: "Moderation", icon: ShieldCheck, superAdminOnly: false },
   { href: "/admin/participants", label: "Participants", icon: Users, superAdminOnly: false },
 ] as const;
 
-export function AdminSidebar({ isSuperAdmin }: { isSuperAdmin: boolean }) {
+export function AdminSidebar({ isSuperAdmin, pendingReviews = 0 }: { isSuperAdmin: boolean; pendingReviews?: number }) {
   const pathname = usePathname();
   return (
     <Sidebar collapsible="icon">
@@ -48,6 +50,9 @@ export function AdminSidebar({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                           <span>{label}</span>
                         </Link>
                       </SidebarMenuButton>
+                      {href === "/admin/moderation" && pendingReviews > 0 && (
+                        <SidebarMenuBadge aria-label={`${pendingReviews} waiting for review`}>{pendingReviews}</SidebarMenuBadge>
+                      )}
                     </SidebarMenuItem>
                   );
                 })}

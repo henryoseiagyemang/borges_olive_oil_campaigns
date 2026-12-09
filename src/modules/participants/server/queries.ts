@@ -103,7 +103,18 @@ export async function getParticipantDetail(participantId: string) {
     b.created_at.localeCompare(a.created_at),
   );
 
-  return { participant, profile: profile.data, participations: participations.data, events };
+  // Weeks that can still take entries, for granting deadline extensions.
+  const campaignIds = [...new Set(participations.data.map((p) => p.campaign_id))];
+  const { data: weeks } = campaignIds.length
+    ? await supabase
+        .from("campaign_weeks")
+        .select("id, campaign_id, week_number, theme_title, status")
+        .in("campaign_id", campaignIds)
+        .in("status", ["open", "submissions_closed", "voting"])
+        .order("week_number")
+    : { data: [] };
+
+  return { participant, profile: profile.data, participations: participations.data, events, weeks: weeks ?? [] };
 }
 
 /** Campaigns the staff member can filter by. */

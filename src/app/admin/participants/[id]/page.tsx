@@ -12,6 +12,7 @@ import { PARTICIPATION_LABEL, PARTICIPATION_TONE } from "@/modules/participants/
 import { getParticipantDetail } from "@/modules/participants/server/queries";
 import { getCampaignPermissions } from "@/modules/campaigns/server/queries";
 import { AccountStatusControl } from "@/modules/users/components/account-status-control";
+import { ExtensionDialog } from "@/modules/submissions/components/extension-dialog";
 
 export const metadata: Metadata = { title: "Participant" };
 
@@ -28,7 +29,7 @@ const ACTION_LABEL: Record<string, string> = {
 export default async function ParticipantPage({ params }: PageProps<"/admin/participants/[id]">) {
   const { id } = await params;
   const user = await requireStaff();
-  const { participant, profile, participations, events } = await getParticipantDetail(id);
+  const { participant, profile, participations, events, weeks } = await getParticipantDetail(id);
   const perms = await Promise.all(participations.map((p) => getCampaignPermissions(p.campaign_id)));
   const campaignTitle = new Map(participations.map((p) => [p.campaign_id, p.campaigns?.title ?? "Campaign"]));
 
@@ -101,12 +102,21 @@ export default async function ParticipantPage({ params }: PageProps<"/admin/part
                     )}
                   </div>
                   {perms[i].isAdmin && p.status !== "withdrawn" && (
-                    <ParticipationActions
-                      campaignParticipantId={p.id}
-                      status={p.status}
-                      name={profile.full_name}
-                      campaignTitle={p.campaigns?.title ?? "this campaign"}
-                    />
+                    <div className="flex flex-wrap gap-2">
+                      {p.status === "active" && (
+                        <ExtensionDialog
+                          campaignParticipantId={p.id}
+                          name={profile.full_name}
+                          weeks={weeks.filter((w) => w.campaign_id === p.campaign_id)}
+                        />
+                      )}
+                      <ParticipationActions
+                        campaignParticipantId={p.id}
+                        status={p.status}
+                        name={profile.full_name}
+                        campaignTitle={p.campaigns?.title ?? "this campaign"}
+                      />
+                    </div>
                   )}
                 </li>
               ))}

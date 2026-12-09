@@ -83,6 +83,7 @@ function week(dt: DT) {
       maxImages: z.coerce.number().int().min(0).max(50),
       maxVideos: z.coerce.number().int().min(0).max(20),
       maxFileSizeMb: z.coerce.number().int().min(1).max(2048),
+      maxVideoSeconds: z.coerce.number().int().min(5, "At least 5 seconds").max(600, "At most 10 minutes"),
     })
     .refine((v) => t(v.weekEnd) > t(v.weekStart), { path: ["weekEnd"], message: "Must be after the week starts" })
     .refine((v) => t(v.submissionDeadline) > t(v.submissionOpensAt), {
