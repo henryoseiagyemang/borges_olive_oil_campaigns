@@ -46,7 +46,7 @@ export function GoogleSignInButton({ next, label = "Continue with Google" }: { n
         type="button"
         variant="outline"
         size="lg"
-        className="h-12 w-full gap-3 bg-card text-base font-semibold"
+        className="h-12 w-full gap-3 rounded-xl bg-card text-base font-semibold shadow-[0_1px_2px_rgb(22_19_13/0.08)] hover:border-foreground/25"
         onClick={start}
         disabled={pending}
       >

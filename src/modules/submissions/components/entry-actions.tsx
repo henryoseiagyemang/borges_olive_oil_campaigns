@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
+import { celebrate } from "@/components/motion/celebration";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,8 +48,8 @@ export function EntryActions({
             <AlertDialogHeader>
               <AlertDialogTitle>Submit your entry?</AlertDialogTitle>
               <AlertDialogDescription>
-                The campaign team will review it. You can&apos;t change it while it&apos;s in review; once approved it goes
-                live in the gallery.
+                The campaign team will review it. You can&apos;t change it while it&apos;s in review; once approved it
+                goes live in the gallery.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -58,7 +59,10 @@ export function EntryActions({
                   start(async () => {
                     const result = await submitEntry(submissionId);
                     if (!result.ok) toast.error(result.error.message);
-                    else toast.success("Submitted! We'll notify you when it's reviewed.");
+                    else {
+                      toast.success("Submitted! We'll notify you when it's reviewed.");
+                      celebrate();
+                    }
                   })
                 }
               >
@@ -102,7 +106,7 @@ export function EntryActions({
         </AlertDialog>
       )}
       {canSubmit && mediaCount === 0 && (
-        <p className="text-sm text-muted-foreground">Add at least one photo or video to submit.</p>
+        <p className="text-muted-foreground text-sm">Add at least one photo or video to submit.</p>
       )}
     </div>
   );

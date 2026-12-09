@@ -1,4 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { NumberRoll } from "@/components/motion/number-roll";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatNumber } from "@/lib/format";
@@ -30,18 +35,43 @@ function WeeklyBars({ weekly, weeks }: { weekly: OverallRow["weekly"]; weeks: nu
   );
 }
 
+type Row = WeekRow | OverallRow;
+
+/**
+ * Remembers the previous standings across live refreshes (router.refresh()
+ * re-renders this with new rows). Returns the participants whose votes or
+ * position changed since the last render; nothing on first render.
+ */
+function useChanged(rows: Row[]) {
+  const [prev, setPrev] = useState(rows);
+  const [changed, setChanged] = useState<Set<string>>(new Set());
+  if (prev !== rows) {
+    const before = new Map(prev.map((r) => [r.participant_number, r]));
+    const next = new Set<string>();
+    for (const r of rows) {
+      const b = before.get(r.participant_number);
+      if (b && (b.votes !== r.votes || b.rank_position !== r.rank_position)) next.add(r.participant_number);
+    }
+    setPrev(rows);
+    setChanged(next);
+  }
+  return changed;
+}
+
 export function RankingTable({
   rows,
   mode,
   totalWeeks = 0,
   highlightNumber,
 }: {
-  rows: (WeekRow | OverallRow)[];
+  rows: Row[];
   mode: "week" | "overall";
   totalWeeks?: number;
   /** Highlights the viewer's own row (portal). */
   highlightNumber?: string;
 }) {
+  const reduce = useReducedMotion();
+  const changed = useChanged(rows);
   const showVotes = rows.some((r) => r.votes !== null);
   return (
     <Card className="overflow-hidden p-0">
@@ -56,45 +86,60 @@ export function RankingTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.map((r) => (
-            <TableRow key={r.participant_number} className={cn(r.participant_number === highlightNumber && "bg-brand-yellow/15")}>
-              <TableCell className="text-center">
-                <div className="flex flex-col items-center leading-tight">
-                  <span className="font-display text-lg font-semibold tabular">{r.rank_position}</span>
-                  <Movement current={r.rank_position} previous={r.previous_rank} />
-                </div>
-              </TableCell>
-              <TableCell>
-                <Link href={`/p/${r.participant_number}`} className="flex items-center gap-3 hover:underline">
-                  <ParticipantAvatar name={r.full_name} path={r.avatar_path} />
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">{r.full_name}</span>
-                    <span className="block font-mono text-xs text-muted-foreground">{r.participant_number}</span>
-                  </span>
-                </Link>
-              </TableCell>
-              {mode === "week" && "submission_id" in r && (
-                <TableCell className="hidden md:table-cell">
-                  <Link href={`/entries/${r.submission_id}`} className="text-sm text-muted-foreground hover:text-foreground hover:underline">
-                    {r.submission_title}
-                  </Link>
-                </TableCell>
-              )}
-              {mode === "overall" && "weekly" in r && (
-                <TableCell className="hidden sm:table-cell">
-                  <div className="flex items-center gap-3">
-                    <WeeklyBars weekly={r.weekly} weeks={totalWeeks} />
-                    <span className="text-xs text-muted-foreground tabular">
-                      {r.weeks_entered}/{totalWeeks}
-                    </span>
+          {rows.map((r) => {
+            const isChanged = changed.has(r.participant_number);
+            return (
+              <motion.tr
+                key={r.participant_number}
+                layout={reduce ? false : "position"}
+                transition={{ duration: 0.38, ease: [0.77, 0, 0.175, 1] }}
+                data-slot="table-row"
+                className={cn(
+                  "border-b transition-colors hover:bg-muted/50",
+                  r.participant_number === highlightNumber && "bg-brand-yellow/15",
+                  isChanged && "animate-row-flash",
+                )}
+              >
+                <TableCell className="text-center">
+                  <div className="flex flex-col items-center leading-tight">
+                    <span className="font-display text-lg font-semibold tabular">{r.rank_position}</span>
+                    <Movement current={r.rank_position} previous={r.previous_rank} />
                   </div>
                 </TableCell>
-              )}
-              {showVotes && (
-                <TableCell className="text-right font-semibold tabular">{r.votes === null ? "—" : formatNumber(r.votes)}</TableCell>
-              )}
-            </TableRow>
-          ))}
+                <TableCell>
+                  <Link href={`/p/${r.participant_number}`} className="group flex items-center gap-3">
+                    <ParticipantAvatar name={r.full_name} path={r.avatar_path} />
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium group-hover:underline">{r.full_name}</span>
+                      <span className="block font-mono text-xs text-muted-foreground">{r.participant_number}</span>
+                    </span>
+                  </Link>
+                </TableCell>
+                {mode === "week" && "submission_id" in r && (
+                  <TableCell className="hidden md:table-cell">
+                    <Link href={`/entries/${r.submission_id}`} className="text-sm text-muted-foreground hover:text-foreground hover:underline">
+                      {r.submission_title}
+                    </Link>
+                  </TableCell>
+                )}
+                {mode === "overall" && "weekly" in r && (
+                  <TableCell className="hidden sm:table-cell">
+                    <div className="flex items-center gap-3">
+                      <WeeklyBars weekly={r.weekly} weeks={totalWeeks} />
+                      <span className="text-xs text-muted-foreground tabular">
+                        {r.weeks_entered}/{totalWeeks}
+                      </span>
+                    </div>
+                  </TableCell>
+                )}
+                {showVotes && (
+                  <TableCell className="text-right font-semibold">
+                    {r.votes === null ? "—" : <NumberRoll value={r.votes} format={formatNumber} animate={isChanged} />}
+                  </TableCell>
+                )}
+              </motion.tr>
+            );
+          })}
         </TableBody>
       </Table>
     </Card>

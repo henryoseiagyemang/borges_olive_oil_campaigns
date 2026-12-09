@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Images, Play } from "lucide-react";
@@ -69,12 +69,20 @@ async function Profile({ params }: { params: PageProps<"/p/[number]">["params"] 
               <li key={e.id}>
                 <Link
                   href={`/entries/${e.id}`}
-                  className="group block overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="group lift block overflow-hidden rounded-2xl border bg-card focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
-                  <div className="relative aspect-[4/5] bg-muted">
+                  <div className="relative aspect-[4/5] overflow-hidden bg-muted">
                     {e.cover_media_id && (
-                      // eslint-disable-next-line @next/next/no-img-element -- /media redirects to a short-lived signed URL
-                      <img src={mediaUrl(e.cover_media_id, "thumb")} alt="" loading="lazy" className="size-full object-cover" />
+                      <ViewTransition name={`entry-${e.id}`} share="morph" default="none">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- /media redirects to a short-lived signed URL */}
+                        <img
+                          src={mediaUrl(e.cover_media_id, "thumb")}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="lift-media size-full object-cover"
+                        />
+                      </ViewTransition>
                     )}
                     {e.cover_kind === "video" && (
                       <span className="absolute inset-0 flex items-center justify-center">

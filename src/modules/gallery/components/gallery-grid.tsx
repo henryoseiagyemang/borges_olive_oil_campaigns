@@ -99,7 +99,7 @@ export function GalleryGrid({
             <button
               type="button"
               onClick={() => show(item)}
-              className="group bg-card focus-visible:ring-ring/50 block w-full overflow-hidden rounded-2xl border text-left transition-shadow hover:shadow-lg focus-visible:ring-3 focus-visible:outline-none"
+              className="group lift bg-card focus-visible:ring-ring/50 block w-full overflow-hidden rounded-2xl border text-left focus-visible:ring-3 focus-visible:outline-none"
               aria-label={`${item.title} by ${item.full_name}`}
             >
               <EntryCardContent item={item} />

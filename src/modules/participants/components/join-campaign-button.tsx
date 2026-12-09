@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { celebrate } from "@/components/motion/celebration";
 import {
   Dialog,
   DialogContent,
@@ -43,12 +44,12 @@ export function JoinCampaignButton({
           <DialogTitle>Join {title}</DialogTitle>
           <DialogDescription>Please read and accept the campaign terms.</DialogDescription>
         </DialogHeader>
-        <ScrollArea className="max-h-72 rounded-lg border bg-muted/40 p-4">
+        <ScrollArea className="bg-muted/40 max-h-72 rounded-lg border p-4">
           <p className="text-sm whitespace-pre-line">{terms || "This campaign has no additional terms."}</p>
         </ScrollArea>
         <label className="flex items-start gap-3 text-sm">
-          <Checkbox checked={accepted} onCheckedChange={(v) => setAccepted(v === true)} className="mt-0.5" />I have
-          read and accept the terms and conditions of {title}.
+          <Checkbox checked={accepted} onCheckedChange={(v) => setAccepted(v === true)} className="mt-0.5" />I have read
+          and accept the terms and conditions of {title}.
         </label>
         <DialogFooter>
           <Button
@@ -58,6 +59,7 @@ export function JoinCampaignButton({
                 const result = await joinCampaign({ campaignId, acceptTerms: accepted });
                 if (!result.ok) return void toast.error(result.error.message);
                 toast.success(`You've joined ${title}`);
+                celebrate();
                 setOpen(false);
               })
             }

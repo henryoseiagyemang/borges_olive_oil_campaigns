@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { celebrate } from "@/components/motion/celebration";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
@@ -29,6 +30,7 @@ export function BecomeParticipantForm({
     const result = await becomeParticipant(values);
     if (!result.ok) return applyServerErrors(form, result);
     toast.success(`Welcome! Your participant number is ${result.data.participantNumber}`);
+    celebrate();
     router.push(safeNext(next, "/portal/campaigns"));
     router.refresh();
   });

@@ -12,6 +12,8 @@ type VotingContext = {
   hasVoted: (submissionId: string) => boolean;
   /** Public total, or null when the campaign hides totals / unknown. */
   count: (submissionId: string) => number | null;
+  /** Voted during this visit (drives the one-time celebration, not page loads). */
+  justVoted: (submissionId: string) => boolean;
   isPending: (submissionId: string) => boolean;
   vote: (submissionId: string) => Promise<void>;
   /** Ask the provider to load state for more entries (e.g. after infinite scroll). */
@@ -37,6 +39,8 @@ export function VotingProvider({ submissionIds, children }: { submissionIds: str
   const [voted, setVoted] = useState<Set<string>>(new Set());
   const [counts, setCounts] = useState<Record<string, number | null>>({});
   const [pending, setPending] = useState<Set<string>>(new Set());
+  const [recent, setRecent] = useState<Set<string>>(new Set());
+  const [announcement, setAnnouncement] = useState("");
   const loaded = useRef<Set<string>>(new Set());
 
   const track = useCallback((ids: string[]) => {
@@ -78,7 +82,9 @@ export function VotingProvider({ submissionIds, children }: { submissionIds: str
       if (result.ok) {
         setVoted((prev) => new Set(prev).add(submissionId));
         setCounts((prev) => ({ ...prev, [submissionId]: result.votes }));
-        toast.success(result.message);
+        setRecent((prev) => new Set(prev).add(submissionId));
+        // The button's animation is the confirmation; screen readers hear this.
+        setAnnouncement(result.message);
       } else {
         if (result.code === "duplicate") setVoted((prev) => new Set(prev).add(submissionId));
         toast.error(result.message);
@@ -99,16 +105,20 @@ export function VotingProvider({ submissionIds, children }: { submissionIds: str
     () => ({
       hasVoted: (id) => voted.has(id),
       count: (id) => counts[id] ?? null,
+      justVoted: (id) => recent.has(id),
       isPending: (id) => pending.has(id),
       vote,
       track,
     }),
-    [voted, counts, pending, vote, track],
+    [voted, counts, pending, recent, vote, track],
   );
 
   return (
     <Ctx.Provider value={value}>
       {children}
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
       {/* Invisible unless Cloudflare needs the visitor to interact; then it appears in the corner. */}
       <div className="fixed right-4 bottom-4 z-50">
         <Turnstile

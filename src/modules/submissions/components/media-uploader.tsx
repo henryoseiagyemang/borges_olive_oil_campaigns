@@ -47,6 +47,7 @@ export function MediaUploader({
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<Item[]>([]);
+  const [dragging, setDragging] = useState(false);
   const busy = items.some((i) => i.stage === "preparing" || i.stage === "uploading" || i.stage === "checking");
 
   const accept = [
@@ -185,12 +186,18 @@ export function MediaUploader({
     <div className="space-y-4">
       <div
         className={cn(
-          "flex flex-col items-center gap-3 rounded-xl border-2 border-dashed p-6 text-center transition-colors",
+          "flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed p-6 text-center transition-[transform,border-color,background-color] duration-200 ease-(--ease-out-strong)",
           full ? "opacity-60" : "hover:border-primary/40 hover:bg-primary/5",
+          dragging && !full && "scale-[0.99] border-primary bg-primary/8 motion-reduce:scale-100",
         )}
         onDragOver={(e) => e.preventDefault()}
+        onDragEnter={() => setDragging(true)}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+        }}
         onDrop={(e) => {
           e.preventDefault();
+          setDragging(false);
           if (!busy && !full) void onFiles(e.dataTransfer.files);
         }}
       >
@@ -232,7 +239,7 @@ export function MediaUploader({
       {items.length > 0 && (
         <ul className="space-y-2" aria-live="polite">
           {items.map((item) => (
-            <li key={item.key} className="rounded-lg border bg-card p-3">
+            <li key={item.key} className="enter rounded-xl border bg-card p-3">
               <div className="flex items-center gap-3">
                 {item.kind === "video" ? (
                   <Film className="size-4 shrink-0 text-muted-foreground" />
@@ -240,13 +247,13 @@ export function MediaUploader({
                   <ImageIcon className="size-4 shrink-0 text-muted-foreground" />
                 )}
                 <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.name}</span>
-                {item.stage === "done" && <CheckCircle2 className="size-4 text-brand-olive" aria-label="Uploaded" />}
+                {item.stage === "done" && <CheckCircle2 className="animate-badge-pop size-4 text-success" aria-label="Uploaded" />}
                 {item.stage === "error" && <AlertCircle className="size-4 text-destructive" aria-label="Failed" />}
               </div>
               {item.stage !== "error" && item.stage !== "done" && (
                 <div className="mt-2 space-y-1">
                   <Progress value={item.progress} />
-                  <p className="text-xs text-muted-foreground">
+                  <p key={item.stage} className="enter-fade text-xs text-muted-foreground tabular">
                     {item.stage === "preparing" ? (item.note ?? "Preparing…") : item.stage === "uploading" ? `Uploading… ${item.progress}%` : "Checking file…"}
                   </p>
                 </div>

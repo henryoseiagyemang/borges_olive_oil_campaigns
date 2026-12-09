@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { BorgesLogo } from "@/components/brand/logo";
 import { SiteBanner, SupportContact } from "@/components/shared/site-banner";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
@@ -37,7 +37,7 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <SiteBanner />
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
+      <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <BorgesLogo size={38} />
@@ -55,7 +55,10 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
       </header>
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">
+        {/* Public routes crossfade briefly; admin and portal don't animate navigation. */}
+        <ViewTransition default="page">{children}</ViewTransition>
+      </main>
       <footer className="border-t border-border/70 bg-muted/40">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:px-6">
           <BorgesLogo size={28} />

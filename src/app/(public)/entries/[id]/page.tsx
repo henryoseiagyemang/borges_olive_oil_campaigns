@@ -40,13 +40,13 @@ async function Entry({ params }: { params: PageProps<"/entries/[id]">["params"] 
         <ChevronLeft className="size-4" /> {entry.campaign.title} gallery
       </Link>
       <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
-        <EntryViewer entry={entry} />
+        <EntryViewer entry={entry} morphName={`entry-${entry.id}`} />
         <aside className="space-y-6">
           <div className="space-y-2">
-            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
-              Week {entry.week.week_number} · {entry.week.theme_title}
+            <h1 className="text-3xl leading-tight font-semibold sm:text-4xl">{entry.title}</h1>
+            <p className="text-sm text-muted-foreground">
+              Week {entry.week.week_number} · <span className="font-medium text-foreground">{entry.week.theme_title}</span>
             </p>
-            <h1 className="text-3xl font-semibold text-balance">{entry.title}</h1>
             {entry.caption && <p className="whitespace-pre-line text-pretty">{entry.caption}</p>}
             <p className="text-sm text-muted-foreground">
               Shared {formatInZone(entry.approved_at, entry.campaign.timezone)}

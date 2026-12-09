@@ -225,7 +225,9 @@
   }
   /* Linked cards lift and their media zooms inside the frame, on real pointers only. */
   .lift {
-    transition: transform 220ms var(--ease-out-strong), box-shadow 220ms var(--ease-out-strong);
+    transition:
+      transform 220ms var(--ease-out-strong),
+      box-shadow 220ms var(--ease-out-strong);
   }
   .lift .lift-media {
     transition: transform 500ms var(--ease-out-strong);
@@ -241,6 +243,27 @@
   }
   .lift:active {
     transform: translateY(0) scale(0.99);
+  }
+  .animate-roll-in {
+    animation: roll-in 320ms var(--ease-out-strong);
+  }
+  /* Podium plinths rise from their base, first place first. */
+  .plinth {
+    transform-origin: bottom;
+    animation: plinth-rise 620ms var(--ease-out-strong) both;
+    animation-delay: calc(var(--i, 0) * 60ms + 40ms);
+  }
+  .animate-bell-ring {
+    animation: bell-ring 700ms var(--ease-out-strong);
+  }
+  .animate-badge-pop {
+    animation: badge-pop 360ms var(--ease-out-strong);
+  }
+  .animate-swap-in {
+    animation: swap-in 180ms var(--ease-out-strong);
+  }
+  .animate-row-flash {
+    animation: row-flash 1200ms ease-out;
   }
   /* One entrance on load, staggered by --i (hero lines, podium plinths). */
   .enter {
@@ -263,6 +286,111 @@
 @keyframes enter-fade {
   from {
     opacity: 0;
+  }
+}
+@keyframes roll-in {
+  from {
+    transform: translateY(70%);
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@keyframes pop-ring {
+  from {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes plinth-rise {
+  from {
+    transform: scaleY(0.35);
+    opacity: 0;
+  }
+}
+/* A live notification: the bell swings once, the badge pops. */
+@keyframes bell-ring {
+  0% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  45% {
+    transform: rotate(-10deg);
+  }
+  70% {
+    transform: rotate(5deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* Celebration: arch sweeps up, sprig draws, leaves pop, then everything fades. */
+.celebration {
+  animation: celebration-out 300ms ease 1250ms forwards;
+}
+.celebration-arch {
+  animation: celebration-arch 520ms var(--ease-out-strong) both;
+}
+.celebration-stem {
+  stroke-dasharray: 160;
+  animation: celebration-draw 520ms var(--ease-out-strong) 140ms both;
+}
+.celebration-leaf {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: celebration-leaf 420ms var(--ease-out-strong) both;
+}
+@keyframes celebration-arch {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes celebration-draw {
+  from {
+    stroke-dashoffset: 160;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes celebration-leaf {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes celebration-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes swap-in {
+  from {
+    opacity: 0.35;
+    filter: blur(3px);
+  }
+}
+/* A changed leaderboard row: one yellow wash that fades out. */
+@keyframes row-flash {
+  from {
+    background-color: color-mix(in oklch, var(--brand-yellow) 38%, transparent);
   }
 }
 @keyframes shimmer {
@@ -357,6 +485,14 @@
     animation-name: enter-fade;
     animation-duration: 200ms;
   }
+  .animate-roll-in,
+  .plinth,
+  .animate-badge-pop {
+    animation-name: enter-fade;
+  }
+  .animate-bell-ring {
+    animation: none;
+  }
   .lift:hover,
   .lift:active,
   .lift:hover .lift-media,
@@ -366,5 +502,49 @@
   .animate-pulse,
   [data-slot="skeleton"] {
     animation: none !important;
+  }
+}
+
+/* ── View transitions (React <ViewTransition>) ─────────────────────────────
+   Public routes crossfade briefly; an entry thumbnail morphs into the entry
+   page through a light blur; the header stays put as the anchor. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page),
+::view-transition-new(.page) {
+  animation-duration: 180ms;
+  animation-timing-function: var(--ease-out-strong);
+}
+::view-transition-old(.page) {
+  animation-duration: 120ms;
+}
+::view-transition-group(.morph) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-in-out-strong);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: morph-blur;
+}
+@keyframes morph-blur {
+  35% {
+    filter: blur(3px);
+  }
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
   }
 }

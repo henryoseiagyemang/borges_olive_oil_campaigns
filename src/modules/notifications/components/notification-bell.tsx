@@ -26,6 +26,8 @@ export function NotificationBell({ userId, initialUnread }: { userId: string; in
   const [items, setItems] = useState<NotificationItem[] | null>(null);
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
+  // Counts live arrivals: the bell rings and the badge pops only for these.
+  const [rings, setRings] = useState(0);
 
   // When the server sends a fresh count (navigation/refresh), adopt it.
   const [serverCount, setServerCount] = useState(initialUnread);
@@ -44,6 +46,7 @@ export function NotificationBell({ userId, initialUnread }: { userId: string; in
         (payload) => {
           const n = payload.new as NotificationItem;
           setUnread((u) => u + 1);
+          setRings((r) => r + 1);
           setItems((prev) => (prev ? [n, ...prev].slice(0, 8) : prev));
           toast(n.title, { description: n.body || undefined, action: n.link ? { label: "View", onClick: () => router.push(n.link!) } : undefined });
         },
@@ -73,9 +76,12 @@ export function NotificationBell({ userId, initialUnread }: { userId: string; in
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="relative" aria-label={`Notifications${unread ? ` (${unread} unread)` : ""}`}>
-          <Bell />
+          <Bell key={`bell-${rings}`} className={rings > 0 ? "animate-bell-ring origin-top" : undefined} />
           {unread > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-primary px-1 text-[0.65rem] leading-4.5 font-semibold text-primary-foreground tabular">
+            <span
+              key={`badge-${rings}`}
+              className={`${rings > 0 ? "animate-badge-pop " : ""}absolute -top-0.5 -right-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-primary px-1 text-[0.65rem] leading-4.5 font-semibold text-primary-foreground tabular`}
+            >
               {unread > 99 ? "99+" : unread}
             </span>
           )}
