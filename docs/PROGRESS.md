@@ -9,8 +9,8 @@ Status legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ blocked
 | 2 · Campaigns & weeks | ✅ | 2026-12-09. Migration live; admin screens need a hands-on check by a super admin |
 | 3 · Participants | ✅ | 2026-12-09. Migration live; portal and admin screens need a signed-in check |
 | 4 · Submissions & moderation | ✅ | 2026-12-10. Migration live; upload and moderation screens need a signed-in check |
-| 5 · Gallery & profiles | ⬜ | next |
-| 6 · Voting engine | ⬜ | |
+| 5 · Gallery & profiles | ✅ | 2026-12-10. Migration live; needs approved entries to see it with real content |
+| 6 · Voting engine | ⬜ | next |
 | 7 · Leaderboard engine | ⬜ | |
 | 8 · Media library & exports | ⬜ | |
 | 9 · Notifications UI | ⬜ | |
@@ -351,3 +351,46 @@ Supabase Free caps uploads at 50 MB. Decision: **compress videos in the particip
 **Verified:** typecheck, lint and build pass; on production, the bucket is private at 50 MB, anon sees no unapproved entries, and the media registration RPC is hidden from API roles; new protected routes redirect when signed out, with a clean log.
 
 **Not yet verified with a real session:** uploading from a phone (especially iPhone Safari WebCodecs), moderation actions, extensions.
+
+## Phase 5 · Public gallery & participant profiles (2026-12-10)
+
+**Database:** migration `supabase/migrations/20261210000100_gallery.sql`, pushed to production. These are read-only SECURITY DEFINER functions, executable by anon, that return **only public-safe fields** (display name, avatar, participant number, bio; never email or phone) for approved entries in public campaigns:
+- `public_gallery`: filters for week, media type and search (name, number or title); keyset pagination on (approved_at, id); cover media per entry;
+- `public_entry`: one entry with its media list and context;
+- `public_participant`: a profile is visible only with an active participation in a public campaign; lists approved entries;
+- `public_media_object`: storage paths for public media only.
+
+Also adds the index `submissions_public_gallery_idx`.
+
+**Media delivery:** `GET /media/{id}[?v=thumb]` resolves the file as anon (only public media resolves), then **302-redirects to a 1-hour signed URL**, with the redirect cacheable for 50 minutes. Public pages can therefore be cached without embedding expiring links, and nothing unapproved is reachable. Unknown or invalid IDs return 404.
+
+**App:** `src/modules/gallery`.
+- Cached public queries (tagged `campaigns`, so moderation and admin changes refresh them).
+- `loadGalleryPage` and `loadPublicEntry` server actions.
+- Components:
+  - `GalleryGrid`: responsive grid, IntersectionObserver infinite scroll, quick-view lightbox;
+  - `EntryViewer`: photo/video stage, previous/next, thumbnail strip, keyboard arrows;
+  - `GalleryFilters`: All/Photos/Videos, week, search, kept in the URL;
+  - `EntryCardContent`, `LatestEntries`.
+- Pages:
+  - `/campaigns/[slug]/gallery`;
+  - `/entries/[id]` (shareable, with Open Graph image);
+  - `/p/[participantNumber]` (avatar, bio, campaigns, entries).
+- The campaign page gained "View gallery" and "Latest entries"; the home page shows the latest entries per running campaign.
+- Vote buttons and vote totals are deliberately **not** shown yet: they arrive with the voting engine (Phase 6), to avoid non-functional controls.
+
+**Tests:** 127 passing. `tests/db/gallery.test.ts` (6 tests):
+- approved-only, newest first, no private fields;
+- type, week and text filters;
+- cursor pagination;
+- pending entries and media hidden;
+- profile without contact details;
+- disqualification removes entries and the profile.
+
+**Verified:**
+- build, lint and tests pass;
+- on production, the functions return null for unknown or unapproved items;
+- `/media` gives 404 for unknown or invalid IDs;
+- unknown entries, profiles and gallery slugs show the not-found page with `noindex` (HTTP 200, the same streaming limitation as Phase 2).
+
+**Not yet seen with real content:** needs at least one approved entry on production.

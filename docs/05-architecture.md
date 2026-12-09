@@ -111,7 +111,8 @@ Voting is **anonymous and device-based**: voters don't sign up. It runs in a Nex
 3. **Upload:** TUS resumable upload (6 MB chunks) to `submissions/{campaign}/{week}/{cp}/{submission}/{uuid}.{ext}` and `…/thumbs/`. Storage RLS (`can_upload_submission_object`) allows only the owner's own editable entry while the window is open.
 4. **Finalize (server action):** the first 64 bytes of each object are fetched through a 60-second signed URL and checked with `sniffMime`; mismatches are deleted. Then `register_submission_media` (service role) verifies the path, that the object exists with its stored size and type, and the week's limits.
 5. **Submit:** `submit_submission` → `pending_review` (needs at least one file). Staff moderate with `transition_submission`.
-6. **Display:** `signMedia` signs paths for 1 hour with the *viewer's* session, so storage RLS decides (owner, staff, or approved/public). Raw paths are never sent to the client.
+6. **Display (owner and staff):** `signMedia` signs paths for 1 hour with the *viewer's* session, so storage RLS decides.
+7. **Display (public):** `/media/{id}[?v=thumb]` resolves the file through `public_media_object` as anon (approved, public entries only) and redirects to a 1-hour signed URL, with the redirect cacheable for about 50 minutes. Public pages and caches only ever contain stable `/media/…` links.
 
 ## Exports
 1. The `request_media_export(campaign, scope, week, media_ids)` RPC checks staff rights, inserts a `media_exports` row with status queued, and the trigger calls `net.http_post` to `${APP_URL}/api/jobs/media-export` with `Authorization: Bearer ${JOBS_SECRET}`.

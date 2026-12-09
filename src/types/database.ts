@@ -1190,6 +1190,46 @@ export type Database = {
         Returns: number
       }
       owns_submission: { Args: { p_submission: string }; Returns: boolean }
+      public_entry: { Args: { p_submission: string }; Returns: Json }
+      public_gallery: {
+        Args: {
+          p_before_at?: string
+          p_before_id?: string
+          p_campaign: string
+          p_kind?: Database["public"]["Enums"]["media_kind"]
+          p_limit?: number
+          p_query?: string
+          p_week?: string
+        }
+        Returns: {
+          approved_at: string
+          avatar_path: string
+          campaign_week_id: string
+          caption: string
+          cover_height: number
+          cover_kind: Database["public"]["Enums"]["media_kind"]
+          cover_media_id: string
+          cover_width: number
+          full_name: string
+          media_count: number
+          participant_number: string
+          submission_id: string
+          theme_title: string
+          title: string
+          video_count: number
+          week_number: number
+        }[]
+      }
+      public_media_object: {
+        Args: { p_media: string }
+        Returns: {
+          kind: Database["public"]["Enums"]["media_kind"]
+          mime_type: string
+          storage_path: string
+          thumbnail_path: string
+        }[]
+      }
+      public_participant: { Args: { p_number: string }; Returns: Json }
       recompute_campaign_schedule: {
         Args: { p_campaign: string }
         Returns: undefined
